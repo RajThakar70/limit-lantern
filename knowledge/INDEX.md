@@ -12,6 +12,7 @@ Read PROGRESS.md first, then only the file the task needs.
 | [providers.md](providers.md) | Touching provider requests or parsing |
 | [product.md](product.md) | Scope, limits, release and legal risk |
 | [fixtures/](fixtures/) | Sample responses used by tests |
+| specs/ | Designs awaiting or driving work |
 | [security-review.md](security-review.md) | Before sharing, or touching sign-in, requests or signing |
 
 Graph is in `graphify-out/` here (not committed). From the project root:

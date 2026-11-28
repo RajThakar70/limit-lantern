@@ -6,6 +6,7 @@ traffic inspection, a penetration test, legal terms.
 ## Findings (none critical)
 
 **1, 2, 3, 4 and 6 fixed 2026-11-28** (`SecurityTests.swift`). 5 and 7 remain, disclosed in the README.
+Keychain storage for 5 was tested 2026-11-28 and rejected for now (specs/2026-11-28-usage-extras-design.md).
 
 | # | Severity | Finding (as found) | Fix |
 |---|---|---|---|

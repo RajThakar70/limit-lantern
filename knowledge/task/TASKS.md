@@ -15,12 +15,12 @@
 - [ ] Sample alerts all appear
 
 ## Later graphs
-- [ ] Tokens and cost: not in the web data; local CLI logs cover only this Mac (providers.md)
+- [ ] Token counts from local logs (design waiting for approval, specs/)
 
 ## Next
-- [ ] Keep sign-in cookies out of the plain WebKit file (security finding 5)
+- [ ] **(owner)** Decide on cookie storage: Keychain tested, prompts after every update (specs/)
 - [ ] Watch for a false "Sign-in expired"; the cause was never reproduced
-- [ ] Weekly summary (most used tool, limits hit, resets used or expired)
+- [ ] Weekly summary (design waiting for approval, specs/)
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
 ## Public release (open source, direct download)
@@ -41,10 +41,10 @@
 
 ## Next version
 - Launch at login
-- Multiple accounts per provider
+- Multiple accounts per provider (deferred: no second account to test)
 
 ## Later
 - iOS app (see product.md). ntfy phone alerts are built
 - Cursor money values and paid plans (needs a paid account)
-- Slower polling on battery or idle, quiet hours
+- Slower polling on battery, quiet hours (design waiting for approval, specs/)
 - More providers, widgets (needs Xcode), paid features
