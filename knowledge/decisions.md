@@ -1,0 +1,38 @@
+# Decisions
+
+- Design: option A (stacked cards), dark only. Themes: Warm dark (default) and Neon Dracula,
+  picked in Settings.
+- App name Limit Lantern (was Headroom; renamed 2026-11-28 because other projects in this space use that
+  name). Files and bundle use `LimitLantern`. The local folder keeps its old name.
+- Swift package, so it builds without Xcode. Minimum macOS 15 (macOS has no LTS).
+- History in a JSON file, 30 days. No Keychain: cookies persist in WebKit.
+- Read-only: never redeem a reset or change anything on a provider account.
+- Providers for v1: Claude, Codex, Cursor. Further Cursor work later.
+- Launch at login: next version.
+- Polling 5 min; 1 min when a limit is 80%+ or about to reset; backoff up to 60 min.
+- Burn rate: last hour for hour-based limits, 24 h for weekly/monthly; restarts after a reset.
+- Menu bar shows one account: a chosen one, or "Auto" = usage changed most recently.
+- Provider icons come from the installed provider apps; none are bundled.
+- A sign-in counts as expired only after two rejected tries, 3 s apart.
+- No focus rings anywhere. Cost: keyboard users can't see where focus is; revisit before release.
+- Design: option A, stacked cards, always dark; themes Warm dark (default) and Neon Dracula.
+- Trend marks are neutral; only ▲ turns warning color when the limit would fill before resetting.
+- Popover cards are all open (no expand/collapse). Menu bar stays monochrome.
+- Sign-in stays inside the app (the default browser can't hand its session back).
+- No App Store and no paid distribution (indie): free DMG or source; open source is acceptable.
+- Notification list opens from a bell (popover and Dashboard) or clicking a macOS notification; no
+  tab. It also lists every banked free reset.
+- Dashboard: Codex has limits and models 50/50 with products in the activity row; Claude has limits 70,
+  products 30. No alert rule lines on charts.
+- The list holds alerts raised since 2026-11-26, plus Dev testing samples.
+- Two builds: LimitLantern-dev (keeps the original bundle ID and its sign-ins) and Limit Lantern for release
+  (`dev.limitlantern.app`), with separate data. DMG is unsigned; the macOS warning is accepted.
+- Phone alerts: ntfy, opt-in, https only, random topic; only alert title and text are sent.
+- Title bars always match the body; windows open at their default size each time.
+- The sign-in window closes itself once a usage request succeeds.
+- Open source under MIT. The public repo starts from one clean commit; earlier history stays local
+  (branch `local-history`, never push it).
+- Multiple accounts: later version. When built, each needs its own web data store, plus
+  account IDs in history, alerts and UI, and it can't be tested without a second account.
+- Lessons from this build live in the personal skill `~/.claude/skills/macos-menubar-app/` (playbook,
+  pitfalls, starter template). Add new macOS pitfalls there.

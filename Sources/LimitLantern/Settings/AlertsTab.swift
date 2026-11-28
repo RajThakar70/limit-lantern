@@ -1,0 +1,107 @@
+import SwiftUI
+
+struct AlertsTab: View {
+    @Bindable var store: UsageStore
+    @State private var editing: AlertRule?
+
+    var body: some View {
+        Form {
+            Section("Rules") {
+                if store.alerts.rules.isEmpty {
+                    Text("No rules. Add one to be notified.").foregroundStyle(Theme.Colors.dim)
+                }
+                ForEach($store.alerts.rules) { $rule in
+                    HStack {
+                        Toggle(rule.summary, isOn: $rule.isOn)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                        Spacer()
+                        Button { editing = rule } label: { Image(systemName: "pencil") }
+                            .help("Edit").accessibilityLabel("Edit \(rule.summary)")
+                        Button { store.alerts.rules.removeAll { $0.id == rule.id } } label: {
+                            Image(systemName: "trash")
+                        }
+                        .help("Delete").accessibilityLabel("Delete \(rule.summary)")
+                    }
+                    .buttonStyle(.borderless)
+                }
+                Button("Add rule", systemImage: "plus") { editing = AlertRule() }
+            }
+            .listRowBackground(Theme.Colors.card)
+            Section("Other alerts") {
+                Toggle("New and expiring free resets", isOn: $store.alerts.freeResets)
+                Toggle("On course to hit a limit within 2 hours", isOn: $store.alerts.pace)
+                Toggle("Sign-in expired", isOn: $store.alerts.signIn)
+            }
+            .listRowBackground(Theme.Colors.card)
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .sheet(item: $editing) { rule in
+            RuleEditor(rule: rule) { saved in
+                if let index = store.alerts.rules.firstIndex(where: { $0.id == saved.id }) {
+                    store.alerts.rules[index] = saved
+                } else {
+                    store.alerts.rules.append(saved)
+                }
+            }
+        }
+    }
+}
+
+struct RuleEditor: View {
+    @State var rule: AlertRule
+    let save: (AlertRule) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                Picker("When", selection: $rule.limit) {
+                    ForEach(AlertRule.Limit.allCases) { Text($0.name).tag($0) }
+                }
+                Picker("Does", selection: $rule.trigger) {
+                    ForEach(AlertRule.Trigger.allCases) { Text($0.name).tag($0) }
+                }
+                Picker("On", selection: $rule.provider) {
+                    Text("All accounts").tag(ProviderID?.none)
+                    ForEach(ProviderID.allCases) { Text($0.name).tag(ProviderID?.some($0)) }
+                }
+                switch rule.trigger {
+                case .crosses:
+                    number("Percent used", $rule.percent, 1...100)
+                case .resetsSoon:
+                    number("Minutes before", $rule.minutes, 1...1440)
+                    number("Only if used at least (%)", $rule.onlyIfUsed, 0...100)
+                case .hasReset:
+                    number("Only if used at least (%)", $rule.onlyIfUsed, 0...100)
+                }
+                Text(rule.summary).foregroundStyle(Theme.Colors.dim)
+            }
+            .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(rule)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(Theme.Spacing.l)
+        }
+        .frame(width: 420, height: 360)
+        .scrollContentBackground(.hidden)
+        .themed()
+    }
+
+    /// Typed or stepped, always kept inside `range`.
+    private func number(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>) -> some View {
+        let clamped = Binding(get: { value.wrappedValue },
+                              set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) })
+        return Stepper(value: clamped, in: range) {
+            TextField(title, value: clamped, format: .number)
+        }
+    }
+}

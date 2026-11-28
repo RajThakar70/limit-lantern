@@ -1,0 +1,85 @@
+import Foundation
+
+/// A user-editable rule such as "When Weekly crosses above 90%".
+struct AlertRule: Codable, Identifiable, Equatable {
+    enum Limit: String, Codable, CaseIterable, Identifiable {
+        case any, session, weekly, monthly
+        var id: Self { self }
+        var name: String {
+            switch self {
+            case .any: "any limit"
+            case .session: "5-hour"
+            case .weekly: "weekly"
+            case .monthly: "monthly"
+            }
+        }
+        func matches(_ window: String) -> Bool {
+            switch self {
+            case .any: true
+            case .session: window.hasSuffix("-hour")
+            case .weekly: window.hasPrefix("Weekly")
+            case .monthly: window.hasPrefix("Monthly")
+            }
+        }
+    }
+
+    enum Trigger: String, Codable, CaseIterable, Identifiable {
+        case crosses, resetsSoon, hasReset
+        var id: Self { self }
+        var name: String {
+            switch self {
+            case .crosses: "crosses above"
+            case .resetsSoon: "is about to reset"
+            case .hasReset: "has reset"
+            }
+        }
+    }
+
+    var id = UUID()
+    var isOn = true
+    var provider: ProviderID?       // nil = all
+    var limit = Limit.any
+    var trigger = Trigger.crosses
+    var percent = 90                // for .crosses
+    var minutes = 10                // for .resetsSoon
+    var onlyIfUsed = 0              // condition for the two reset triggers, in percent
+
+    var summary: String {
+        let who = provider.map { "\($0.name) " } ?? ""
+        let what = who + limit.name
+        let condition = onlyIfUsed > 0 ? ", if at least \(onlyIfUsed)% used" : ""
+        return switch trigger {
+        case .crosses: "When \(what) crosses above \(percent)%"
+        case .resetsSoon: "\(minutes) min before \(what) resets\(condition)"
+        case .hasReset: "When \(what) has reset\(condition)"
+        }
+    }
+}
+
+struct AlertSettings: Codable, Equatable {
+    var rules: [AlertRule]
+    var freeResets = true
+    var pace = true
+    var signIn = true
+
+    static var standard: AlertSettings {
+        AlertSettings(rules: [80, 90, 100].map { AlertRule(percent: $0) } + [
+            AlertRule(trigger: .resetsSoon, onlyIfUsed: 80),
+            AlertRule(trigger: .hasReset, onlyIfUsed: 80),
+        ])
+    }
+
+    private static let key = "alertSettings"
+
+    static func load() -> AlertSettings {
+        if let data = UserDefaults.standard.data(forKey: key),
+           let saved = try? JSONDecoder().decode(AlertSettings.self, from: data) { return saved }
+        let settings = standard
+        settings.save()     // keeps the rule IDs the same from now on
+        return settings
+    }
+
+    func save() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(self), forKey: Self.key)
+    }
+}

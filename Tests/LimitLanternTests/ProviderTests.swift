@@ -1,0 +1,78 @@
+import Foundation
+import Testing
+@testable import LimitLantern
+
+private func fixture(_ name: String) throws -> Data {
+    try Data(contentsOf: URL(filePath: #filePath)
+        .appending(path: "../../../knowledge/fixtures/\(name).json").standardized)
+}
+
+/// 26 Nov 2026, the day the samples were recorded.
+private let now = parseDate("2026-11-26T15:00:00Z")!
+
+@Test func claudeUsageAndFreeReset() throws {
+    let snapshot = try ClaudeProvider.parse(fixture("claude-usage"), plan: "Pro", now: now)
+    #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly"])
+    #expect(snapshot.windows.map(\.usedFraction) == [0.05, 0.01])
+    #expect(snapshot.windows.allSatisfy { $0.resetsAt != nil })
+    #expect(snapshot.freeResets == [FreeReset(kind: "full", expiresAt: parseDate("2026-12-10T22:00:00+00:00"))])
+    #expect(ClaudeProvider.plan(["chat", "claude_pro"]) == "Pro")
+}
+
+@Test func claudeBreakdownAndCodexDaily() throws {
+    let claude = try ClaudeProvider.parse(fixture("claude-usage"), plan: nil, now: now)
+    #expect(claude.breakdown.map(\.name) == ["Claude Code", "Cowork"])
+    #expect(claude.details == [Detail(label: "Extra usage", value: "Off")])
+    let daily = try CodexProvider.parseDaily(fixture("codex-daily"))
+    #expect(daily.map(\.model) == ["gpt-6.2-sol", "gpt-6.2-sol"])   // unused models are dropped
+}
+
+@Test func codexProductSplit() throws {
+    let shares = try CodexProvider.parseProducts(fixture("codex-daily"), now: parseDate("2026-11-26T15:00:00Z")!)
+    #expect(shares.map(\.name) == ["Work web", "CLI", "VS Code", "Other"])
+    #expect(shares.map { Int($0.percent.rounded()) } == [60, 30, 6, 4])
+}
+
+@Test func claudeExpiredResetIsHidden() throws {
+    let later = parseDate("2027-01-01T00:00:00Z")!
+    #expect(try ClaudeProvider.parse(fixture("claude-usage"), plan: nil, now: later).freeResets.isEmpty)
+}
+
+@Test func codexUsageAndBankedResets() throws {
+    let snapshot = try CodexProvider.parse(usage: fixture("codex-usage"),
+                                           resets: fixture("codex-resets"), now: now)
+    #expect(snapshot.plan == "Plus")
+    #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly"])
+    #expect(snapshot.windows[0].resetsAt == Date(timeIntervalSince1970: 1_795_719_982))
+    #expect(snapshot.freeResets.count == 2)
+    #expect(snapshot.freeResets.compactMap(\.expiresAt).count == 2)
+}
+
+@Test func codexKeepsResetCountWhenListFails() throws {
+    let snapshot = try CodexProvider.parse(usage: fixture("codex-usage"), resets: nil, now: now)
+    #expect(snapshot.freeResets.count == 4)
+}
+
+@Test func cursorUsage() throws {
+    let snapshot = try CursorProvider.parse(fixture("cursor-usage-summary"), now: now)
+    #expect(snapshot.plan == "Free")
+    #expect(snapshot.windows.first?.usedFraction == 0)
+    #expect(snapshot.windows.first?.resetsAt == parseDate("2026-12-26T14:05:05.367Z"))
+}
+
+@Test func oneRejectionIsNotASignOut() async throws {
+    actor Server {
+        var rejections: Int
+        init(_ rejections: Int) { self.rejections = rejections }
+        func answer() throws -> String {
+            if rejections > 0 { rejections -= 1; throw ProviderError.signedOut }
+            return "ok"
+        }
+    }
+    let hiccup = Server(1)
+    #expect(try await confirmingSignOut(delay: .zero) { try await hiccup.answer() } == "ok")
+    let gone = Server(2)
+    await #expect(throws: ProviderError.signedOut) {
+        try await confirmingSignOut(delay: .zero) { try await gone.answer() }
+    }
+}

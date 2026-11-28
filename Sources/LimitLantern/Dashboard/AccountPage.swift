@@ -1,0 +1,133 @@
+import SwiftUI
+
+struct AccountPage: View {
+    let id: ProviderID
+    let snapshot: UsageSnapshot?
+    let samples: [Sample]
+    let forecasts: [String: Forecast]
+    let trends: [String: Trend]
+    let error: String?
+    let isExpired: Bool
+    let shares: [ShareDay]
+    let openSettings: () -> Void
+    let openNotifications: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+            if let snapshot {
+                account(snapshot)
+                if !snapshot.freeResets.isEmpty { banner(snapshot.freeResets) }
+                limits(snapshot)
+                charts(snapshot)
+                activity(snapshot)
+            } else {
+                signedOut
+                if !samples.isEmpty {
+                    LimitsChart(id: id, windows: [], samples: samples, forecasts: [:])
+                        .card(padding: Theme.Spacing.xl).opacity(0.6)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var signedOut: some View {
+        VStack(spacing: Theme.Spacing.l) {
+            ProviderIconView(id: id, size: 36)
+            Text(isExpired ? "⚠︎ Sign-in expired" : error ?? "Loading…")
+                .foregroundStyle(isExpired ? Theme.Colors.critical : Theme.Colors.dim)
+            if isExpired || error != nil {
+                Button(isExpired ? "Sign in again" : "Sign in", action: openSettings)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 150)
+        .card()
+    }
+
+    private func account(_ snapshot: UsageSnapshot) -> some View {
+        HStack(spacing: Theme.Spacing.l) {
+            ProviderIconView(id: id, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(snapshot.email ?? id.name).font(.title3.bold()).textSelection(.enabled)
+                Text(([snapshot.plan.map { "\($0) plan" }] + snapshot.details.map { "\($0.label): \($0.value)" })
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            }
+        }
+    }
+
+    /// Details are in the notification list.
+    private func banner(_ resets: [FreeReset]) -> some View {
+        let next = resets.compactMap(\.expiresAt).min()
+        return Button(action: openNotifications) {
+            HStack {
+                Label("\(resets.count) free reset\(resets.count == 1 ? "" : "s")."
+                      + (next.map { " Next expires \(shortDay($0))." } ?? ""), systemImage: "gift.fill")
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.Colors.dim)
+            }
+            .padding(Theme.Spacing.l)
+            .background(Theme.Colors.banner, in: .rect(cornerRadius: Theme.Radius.card))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The history chart with one split beside it: models half and half, else products at 30%.
+    private func charts(_ snapshot: UsageSnapshot) -> some View {
+        SplitRow(fraction: snapshot.daily.isEmpty ? 0.7 : 0.5) {
+            LimitsChart(id: id, windows: snapshot.windows, samples: samples, forecasts: forecasts)
+                .card(padding: Theme.Spacing.xl)
+            if !snapshot.daily.isEmpty {
+                ModelUse(days: snapshot.daily).card(padding: Theme.Spacing.xl)
+            } else if !snapshot.breakdown.isEmpty {
+                productSplit(snapshot)
+            }
+        }
+    }
+
+    private func productSplit(_ snapshot: UsageSnapshot) -> some View {
+        ProductSplit(current: snapshot.breakdown, shares: shares).card(padding: Theme.Spacing.xl)
+    }
+
+    private func limits(_ snapshot: UsageSnapshot) -> some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.l) {
+            ForEach(snapshot.windows, id: \.name) { window in
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    LimitColumn(provider: id, window: window, trend: trends[window.name] ?? .flat,
+                                willFill: forecasts[window.name]?.fullAt != nil, now: .now)
+                    if let forecast = forecasts[window.name] {
+                        Text(forecast.rate(window.name) + (forecast.warning.map { " · \($0)" } ?? ""))
+                            .font(Theme.Fonts.caption)
+                            .foregroundStyle(forecast.fullAt == nil ? Theme.Colors.dim : Theme.Colors.warning)
+                    }
+                }
+                .card()
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)     // equal heights
+    }
+
+    private func activity(_ snapshot: UsageSnapshot) -> some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.l) {
+            ActivityGrid(id: id, use: dailyUse(snapshot), fromProvider: !snapshot.daily.isEmpty)
+                .card(padding: Theme.Spacing.xl)
+            if snapshot.windows.contains(where: { $0.name.hasSuffix("-hour") }) {
+                SessionPeaks(id: id, peaks: Activity.sessionPeaks(samples)).card(padding: Theme.Spacing.xl)
+            }
+            // Where models already sit beside the chart, products go here.
+            if !snapshot.daily.isEmpty, !snapshot.breakdown.isEmpty { productSplit(snapshot) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Codex sends daily figures; for the others they come from Limit Lantern's own history.
+    private func dailyUse(_ snapshot: UsageSnapshot) -> [Date: Double] {
+        guard !snapshot.daily.isEmpty else { return Activity.dailyUse(samples) }
+        var days: [Date: Double] = [:]
+        for use in snapshot.daily {
+            days[Calendar.current.startOfDay(for: use.day), default: 0] += use.value / 100
+        }
+        return days
+    }
+}

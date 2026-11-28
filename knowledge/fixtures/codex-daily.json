@@ -1,0 +1,4 @@
+{"units": "percent", "group_by": "day", "data": [
+  {"date": "2026-11-25", "models": [{"model": "gpt-6.2-sol", "speed": "standard", "credits": 87.8}, {"model": "gpt-6.1-sol", "speed": "standard", "credits": 0}]},
+  {"date": "2026-11-26", "product_surface_usage_values": {"work_web": 60, "cli": 30, "vscode": 6, "web": 3, "slack": 1, "sdk": 0}, "models": [{"model": "gpt-6.2-sol", "speed": "standard", "credits": 66.4}]}
+]}

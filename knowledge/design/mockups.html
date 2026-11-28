@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit Lantern design round 3</title>
+<style>
+/* Tokens: same names as Theme.swift. p1..p3 are new (product / model series). */
+.neon,.warm{color-scheme:dark}
+.neon{--bg:#07060f;--surface:#0f0d1c;--raised:#2b2550;--text:#f4f1ff;--dim:#9d97c4;--line:rgba(185,103,255,.28);--card:#19162e;
+  --accent:#c77dff;--ok:#39ff9d;--warning:#fff23d;--critical:#ff3864;--claude:#ff8a3d;--codex:#39ff9d;--cursor:#00e5ff;--p1:#ff2bd6;--p2:#00e5ff;--p3:#c77dff;--button:#5a3d99;--onbutton:#f4f1ff}
+.warm{--bg:#14100e;--surface:#1e1815;--raised:#4a3d34;--text:#f5ebdf;--dim:#b3a193;--line:rgba(245,235,223,.12);--card:#2b231e;
+  --accent:#c585e0;--ok:#9dc08b;--warning:#f2c14e;--critical:#f0605d;--claude:#e8875f;--codex:#9dc08b;--cursor:#8fb8de;--p1:#e8875f;--p2:#5fa8e8;--p3:#c9b458;--button:#8f5a41;--onbutton:#fbf3ea}
+.neon .bar i{box-shadow:0 0 8px var(--c)}
+.neon .bar{overflow:visible}
+.neon .chart path,.neon .chart circle,.neon .big{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 55%,transparent))}
+.neon .chart path{filter:drop-shadow(0 0 3px rgba(199,125,255,.6))}
+.neon .win{box-shadow:0 0 24px rgba(185,103,255,.25)}
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:#000;color:#1d1d1f}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ccc;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header b{font-size:15px}
+.ctl{display:flex;gap:2px;background:#ebebed;border-radius:8px;padding:2px}
+.ctl button{border:0;background:none;font:inherit;padding:4px 10px;border-radius:6px;cursor:pointer;color:#1d1d1f}
+.ctl button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);font-weight:600}
+.theme{background:#000;padding:16px;overflow-x:auto;color-scheme:dark}
+.col{background:var(--bg);color:var(--text);padding:12px;border-radius:12px}
+.cols{display:flex;gap:12px;align-items:flex-start;width:max-content;margin:0 auto}
+.col h2{font-size:15px;margin-bottom:2px}
+.col>p{color:var(--dim);max-width:340px;margin-bottom:12px;min-height:54px}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
+.pop{width:320px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.dash{width:700px}
+.set{width:540px;min-height:460px}
+.label{font-size:11px;color:var(--dim);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.label:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.gap8{gap:8px}.gap4{gap:4px}
+.t{font-weight:600;font-size:13px}
+.dim{color:var(--dim)}
+.cap{font-size:11px;color:var(--dim)}
+.num{font-variant-numeric:tabular-nums}
+.big{font:700 26px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.mid{font:600 13px ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pill{font-size:11px;color:var(--dim);background:var(--card);border-radius:20px;padding:1px 8px}
+.bar{height:6px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--c);min-width:6px}
+.icon{width:var(--s,28px);height:var(--s,28px);border-radius:28%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;font-size:calc(var(--s,28px)*.55)}
+.ib{width:22px;height:22px;display:grid;place-items:center;color:var(--text)}
+.banner{background:color-mix(in srgb,var(--warning) 16%,transparent);border-radius:12px;padding:12px}
+.warn{color:var(--warning)}.crit{color:var(--critical)}
+.btn{border:0;font:inherit;background:var(--raised);color:var(--text);border-radius:6px;padding:3px 10px;box-shadow:0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.15);white-space:nowrap}
+.btn.pri{background:var(--button);color:var(--onbutton)}
+.skel{background:var(--raised);border-radius:6px;height:12px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.4}}
+.menubar{display:flex;align-items:center;gap:14px;justify-content:flex-end;width:320px;height:28px;padding:0 10px;border-radius:8px;background:var(--raised);border:1px solid var(--line)}
+.sep{height:1px;background:var(--line)}
+.head{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.tab{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;font-weight:600}
+.tab.on{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.seg{display:inline-flex;background:var(--card);border-radius:7px;padding:2px}
+.seg span{padding:2px 10px;border-radius:5px;font-size:12px;white-space:nowrap}
+.seg span.on{background:var(--raised);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.equal{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-size:10px;fill:var(--dim)}
+.tip{position:absolute;pointer-events:none;display:none;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;white-space:nowrap;top:4px}
+.key{display:inline-block;width:14px;height:0;border-top:2px solid var(--c);vertical-align:middle;margin-right:4px}
+.cells{display:grid;gap:3px}
+.cells i{display:block;border-radius:3px;aspect-ratio:1;background:var(--card)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+th{font-size:11px;color:var(--dim)}
+.r{text-align:right}
+.group{background:var(--card);border-radius:10px;padding:0 12px}
+.group>div{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 0;border-bottom:1px solid var(--line)}
+.group>div:last-child{border:0}
+.sw{width:30px;height:17px;border-radius:9px;background:var(--button);position:relative;flex:none}
+.sw::after{content:"";position:absolute;width:13px;height:13px;border-radius:9px;background:#fff;top:2px;right:2px}
+.sw.off{background:var(--line)}.sw.off::after{right:auto;left:2px}
+.toolbar{display:flex;justify-content:center;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.toolbar div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 10px;border-radius:8px;color:var(--dim)}
+.toolbar div.on{background:var(--card);color:var(--accent)}
+.side{width:150px;border-right:1px solid var(--line);padding:10px 8px;min-height:460px;flex:none}
+.side div{padding:5px 8px;border-radius:6px;display:flex;gap:8px;align-items:center}
+.side div.on{background:var(--accent);color:#fff}
+.sheet{width:420px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <b>Limit Lantern: option A, dark</b>
+  <div class="ctl" data-k="surface"></div>
+  <div class="ctl" data-k="scheme"></div>
+</header>
+<main></main>
+
+<script>
+// ---------- placeholder data (only fields the app really has) ----------
+const EMAIL='you@example.com';
+const A={
+ claude:{name:'Claude',glyph:'✳',plan:'Pro',detail:'Extra usage: Off',resets:[['Usage reset','4 Dec']],
+  windows:[{n:'5-hour',u:72,t:'up',reset:'1 hr 50 min',rate:'18%/hr',warn:'full Thu 4:03 PM'},{n:'Weekly',u:41,t:'up',reset:'3 days 4 hr',rate:'6%/day'}],
+  breakdown:[['Claude Code',68],['Chat',27],['Other',5]]},
+ codex:{name:'Codex',glyph:'›_',plan:'Plus',detail:'Credits: 0',resets:[['Full reset','11 Dec'],['Full reset','18 Dec']],
+  windows:[{n:'5-hour',u:18,t:'down',reset:'4 hr 5 min',rate:'4%/hr'},{n:'Weekly',u:93,reset:'1 day 7 hr',rate:'5%/day'}],models:true},
+ cursor:{name:'Cursor',glyph:'➤',plan:'Free',detail:'',resets:[],
+  windows:[{n:'Monthly',u:8,reset:'12 days 3 hr',rate:'0.4%/day'}]}};
+const IDS=Object.keys(A);
+const level=(u,id)=>u>=90?'var(--critical)':u>=70?'var(--warning)':`var(--${id})`;
+const trend=w=>w.t==='up'?`<span title="Rising: ${w.rate}" aria-label="Rising" style="font-size:12px;color:${w.warn?'var(--warning)':'var(--dim)'}">▲</span>`:w.t==='down'?'<span title="Went down: reset" aria-label="Went down" style="font-size:12px;color:var(--ok)">▼</span>':'<span title="No change" aria-label="No change" class="dim" style="font-size:12px">–</span>';
+const pct=w=>`<span class="row" style="gap:5px;align-items:baseline"><span class="big">${w.u}%</span>${trend(w)}</span>`;
+const legend=()=>`<div class="cap" style="max-width:320px;margin-top:8px">▲ rising (yellow: full before it resets) · ▼ dropped, it reset · – unchanged</div>`;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DAYS=Array.from({length:30},()=>rnd()<.2?0:rnd());
+const SESSIONS=[35,62,18,90,44,71,100,28,55,12,66,83,40,72];
+
+// ---------- shared pieces ----------
+const svg=(d,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ refresh:svg('<path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M12 1.5v3h-3"/>'),
+ gear:svg('<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.500v2M1.500 8h2M12.500 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/>'),
+ power:svg('<path d="M8 1.500v6M4.500 3.500a6 6 0 1 0 7 0"/>'),
+ clock:svg('<circle cx="8" cy="8" r="6"/><path d="M8 4.500V8l2.500 1.500"/>',11),
+ gift:svg('<path d="M2.500 7h11v6.500h-11zM2 4.500h12V7H2zM8 4.500v9M8 4.500C6 4.500 4.500 3.500 5.200 2.400 6 1.300 8 3 8 4.500c0-1.500 2-3.200 2.800-2.100C11.500 3.500 10 4.500 8 4.500z"/>',14),
+ chart:svg('<path d="M2 2v12h12M4.500 10l3-3.500 2 2L14 4"/>',14),
+ gauge:svg('<path d="M2.500 12a6 6 0 1 1 11 0M8 10l3-3.500"/>')};
+const updated=(t='3 min')=>`<span class="cap num row gap4" title="Time since the last update">${I.clock} ${t}</span>`;
+const icon=(id,s=28)=>`<span class="icon" style="--c:var(--${id});--s:${s}px">${A[id].glyph}</span>`;
+const bar=(u,c,h=6)=>`<div class="bar" style="--c:${c};height:${h}px"><i style="width:${u}%;min-width:${u?h:0}px"></i></div>`;
+const popHead=()=>`<div class="row between" style="padding:0 4px"><span class="row"><span class="t">Limit Lantern</span>${updated()}</span><span class="row gap4"><span class="ib">${I.refresh}</span><span class="ib">${I.gear}</span><span class="ib">${I.power}</span></span></div>`;
+const openDash=()=>`<div class="row" style="padding:4px 8px 0">${I.chart} Open Dashboard</div>`;
+const ring=(u,c,s,w,text=true)=>{const r=(s-w)/2,L=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="flex:none">
+ <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="${w}"/>
+ <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${L*u/100} ${L}" transform="rotate(-90 ${s/2} ${s/2})"/>
+ ${text?`<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font:700 ${s*.23}px ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;fill:var(--text)">${u}%</text>`:''}</svg>`};
+
+// ---------- combined limits chart: history, dashed projection, dotted alert line ----------
+function chart(id,{h=180,w=640}={}){
+ const a=A[id],L=34,R=8,T=8,B=20,hrs=24,ahead=4;
+ const X=t=>L+(t+hrs)/(hrs+ahead)*(w-L-R),Y=v=>T+(1-v/100)*(h-T-B);
+ const series=a.windows.map((win,k)=>{
+  const c=k?'var(--accent)':`var(--${id})`,short=win.n==='5-hour',pts=[];
+  for(let t=-24;t<=0;t+=.5){let v;
+   if(short){const since=((t+3.17)%5+5)%5;v=t>=-3.17?win.u*since/3.17:Math.min(100,since*(9+(Math.floor((t+3.17)/5)&1)*7));}
+   else v=Math.max(0,win.u+t*(parseFloat(win.rate)||0)/24*(win.n==='Weekly'?1.6:1));
+   pts.push([t,v]);}
+  const perHr=parseFloat(win.rate)/(short?1:24),end=Math.min(ahead,short?1.83:ahead,(100-win.u)/perHr);
+  return {c,win,pts,proj:[end,win.u+perHr*end]};});
+ const line=p=>p.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+ const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${v}%</text>`).join('');
+ const ticks=[[-24,'2 PM'],[-18,'8 PM'],[-12,'2 AM'],[-6,'8 AM'],[0,'Now']].map(([t,s])=>`<text x="${X(t)}" y="${h-6}" text-anchor="middle">${s}</text>`).join('');
+ const data=series.map(s=>({n:s.win.n,v:s.pts.map(p=>Math.round(p[1]))}));
+ return `<div class="chart" data-s='${JSON.stringify(data)}' data-g="${[L,w-R,w,hrs,ahead]}">
+ <svg viewBox="0 0 ${w} ${h}">${grid}${ticks}
+ <line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${h-B}" stroke="var(--line)"/>
+ <line x1="${L}" x2="${w-R}" y1="${Y(90)}" y2="${Y(90)}" stroke="var(--critical)" stroke-width="1" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+ <text x="${L+4}" y="${Y(90)-4}">Alert 90%</text>
+ ${series.map(s=>`<path d="${line(s.pts)}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="${line([[0,s.win.u],s.proj])}" fill="none" stroke="${s.c}" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="${X(0)}" cy="${Y(s.win.u)}" r="4" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`).join('')}
+ <line class="hair" y1="${T}" y2="${h-B}" stroke="var(--dim)" visibility="hidden"/>
+ </svg><div class="tip"></div>
+ <div class="row cap" style="gap:14px;flex-wrap:wrap">${series.map(s=>`<span><span class="key" style="--c:${s.c}"></span>${s.win.n} ${s.win.u}%</span>`).join('')}
+ <span><span class="key" style="--c:var(--dim);border-top-style:dashed"></span>Projected</span><span><span class="key" style="--c:var(--critical);border-top-style:dotted"></span>Alert rule</span></div></div>`;}
+const rangePick=()=>`<span class="seg"><span class="on">24 hours</span><span>7 days</span><span>30 days</span></span>`;
+
+// ---------- activity grid and sessions ----------
+const shade=(v,id)=>v?`color-mix(in srgb,var(--${id}) ${25+Math.ceil(v*4)*18.75}%,transparent)`:'var(--card)';
+const dayCell=(v,i,id)=>`<i style="background:${shade(v,id)}" title="Day ${i+1} of 30: ${v?Math.round(v*60)+'% of the limit used':'no use recorded'}"></i>`;
+const gridNote=id=>`<div class="cap">${id==='codex'?'From Codex, last 30 days.':'Recorded while Limit Lantern runs.'} Darker = more use.</div>`;
+const calendar=(id,size=18)=>`<div class="row" style="align-items:stretch"><div class="cap" style="display:grid;grid-template-rows:repeat(7,${size}px);gap:3px;align-items:center">${['Mon','','Wed','','Fri','',''].map(x=>`<span>${x}</span>`).join('')}</div><div class="cells" style="grid-auto-flow:column;grid-template-rows:repeat(7,${size}px);grid-auto-columns:${size}px">${'<i style="visibility:hidden"></i>'.repeat(3)}${DAYS.map((v,i)=>dayCell(v,i,id)).join('')}</div></div>${gridNote(id)}`;
+const strip=id=>`<div class="cells" style="grid-template-columns:repeat(30,1fr)">${DAYS.map((v,i)=>dayCell(v,i,id)).join('')}</div><div class="row between cap"><span>30 days ago</span><span>Today</span></div>${gridNote(id)}`;
+const sessions=(id,h=70)=>`<div style="display:flex;align-items:flex-end;gap:2px;height:${h}px;border-bottom:1px solid var(--line)">${SESSIONS.map(v=>`<div title="Peak ${v}%" style="flex:1;height:${v}%;border-radius:4px 4px 0 0;background:${level(v,id)}"></div>`).join('')}</div><div class="cap">Peak of each of the last 14 sessions</div>`;
+const SPLIT=[['Claude Code','var(--p1)',[52,55,58,57,61,60,63,66,64,69,71,70,67,68]],['Chat','var(--p2)',[40,38,35,36,32,33,31,28,31,26,24,25,28,27]],['Other','var(--p3)',[8,7,7,7,7,7,6,6,5,5,5,5,5,5]]];
+const splitKey=n=>`<div class="row cap" style="gap:14px">${SPLIT.map(([name,c,v])=>`<span><span class="key" style="--c:${c}"></span>${name} ${v[n-1]}%</span>`).join('')}</div>`;
+function split(n=14,w=640,h=130){
+ const X=i=>34+i/13*(w-42),Y=v=>8+(1-v/100)*(h-28);
+ return `<svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block">${[0,50,100].map(v=>`<line x1="34" x2="${w-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="28" y="${Y(v)+3}" text-anchor="end" style="font-size:10px;fill:var(--dim)">${v}%</text>`).join('')}
+ <text x="34" y="${h-5}" style="font-size:10px;fill:var(--dim)">${n<14?'First day recorded':'2 weeks ago'}</text>${n<14?'':`<text x="${w-8}" y="${h-5}" text-anchor="end" style="font-size:10px;fill:var(--dim)">Today</text>`}
+ ${SPLIT.map(([name,c,v])=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${v.slice(0,n).map((p,i)=>X(i)+','+Y(p)).join(' ')}"/>${v.slice(0,n).map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p)}" r="3" fill="${c}"><title>${name}: ${p}%</title></circle>`).join('')}`).join('')}</svg>${splitKey(n)}`}
+function donut(){let at=0;return `<div class="row" style="gap:16px"><svg width="96" height="96" viewBox="0 0 36 36">${SPLIT.map(([name,c,v])=>{const p=v[v.length-1],o=at;at+=p;return `<circle cx="18" cy="18" r="14" fill="none" stroke="${c}" stroke-width="6" pathLength="100" stroke-dasharray="${p-1} ${101-p}" stroke-dashoffset="${-o}" transform="rotate(-90 18 18)"><title>${name}: ${p}%</title></circle>`}).join('')}</svg><div class="stack gap4">${SPLIT.map(([name,c,v])=>`<span><span class="key" style="--c:${c}"></span>${name} <b>${v[v.length-1]}%</b></span>`).join('')}</div></div>`}
+const splitNote='<div class="cap">Each point is the 7-day split Claude reported that day, not that day alone. Recorded by Limit Lantern from when this is built; earlier days do not exist.</div>';
+const splitStates=()=>`<div class="label">Product split with little data</div><div class="win dash"><div class="body"><div class="card"><span class="t">Day 1: donut of this week</span>${donut()}<span class="cap">The trend appears from the second day.</span></div><div class="card"><span class="t">Day 3: the trend starts</span>${split(3)}${splitNote}</div></div></div>`;
+const models=id=>!A[id].models?'':`<div style="display:flex;align-items:flex-end;gap:2px;height:70px">${DAYS.map(v=>`<div style="flex:1;display:flex;flex-direction:column;gap:2px;height:${v*100}%"><div style="flex:1;background:var(--p1);border-radius:3px 3px 0 0"></div><div style="flex:2;background:var(--p2)"></div></div>`).join('')}</div><div class="row cap"><span><span class="key" style="--c:var(--p2)"></span>Model A</span><span><span class="key" style="--c:var(--p1)"></span>Model B</span></div>`;
+const resetRows=id=>A[id].resets.map(([k,d])=>`<div class="row"><span style="color:var(--${id})">${I.gift}</span><span class="grow">${k}</span><span class="dim">Expires ${d}</span></div>`).join('')||'<div class="dim">No free resets.</div>';
+const sub=id=>[A[id].plan+' plan',A[id].detail].filter(Boolean).join(' · ');
+
+// ---------- states ----------
+const STATE={loading:['Loading…',null],out:['Not signed in','Sign in'],expired:['Sign-in expired','Sign in again']};
+const stateText=k=>`<span class="${k==='expired'?'crit':'dim'}">${k==='expired'?'⚠︎ ':''}${STATE[k][0]}</span>`;
+const stateBtn=k=>STATE[k][1]?`<button class="btn ${k==='expired'?'pri':''}">${STATE[k][1]}</button>`:'';
+
+// =================== DIRECTIONS ===================
+const D={};
+
+// A: Cards. Every account is the same card; one big number per limit.
+D.A={
+ limits(id){return `<div class="equal">${A[id].windows.map(w=>`<div class="stack gap4"><span class="cap">${w.n}</span>${pct(w)}${bar(w.u,level(w.u,id),8)}<span class="cap">Resets in ${w.reset}</span></div>`).join('')}</div>`},
+ head(id,plan=true){return `<div class="row">${icon(id,24)}<span class="t">${A[id].name}</span>${plan?`<span class="pill">${A[id].plan}</span>`:''}</div>`},
+ popover(st){
+  const cards=IDS.map((id,i)=>{const k=st&&['loading','out','expired'][i];
+   if(k)return `<div class="card">${this.head(id,false)}${k==='loading'?'<div class="skel" style="height:26px;width:40%"></div><div class="skel"></div>':`<div class="row between">${stateText(k)}${stateBtn(k)}</div>`}</div>`;
+   const w=A[id].windows.find(w=>w.warn),full=A[id].windows.find(w=>w.u>=90);
+   return `<div class="card">${this.head(id)}${this.limits(id)}${w?`<div class="cap warn">At this pace, ${w.n} is ${w.warn}</div>`:''}${full?`<div class="cap crit">${full.n} is nearly full</div>`:''}</div>`}).join('');
+  return `<div class="win pop">${popHead()}${st?'':`<div class="banner row">${I.gift}<span class="grow">Free Claude reset expires 4 Dec</span><span class="mid warn">+2</span></div>`}${cards}${openDash()}</div>`},
+ dashBody(id){const a=A[id];return `
+  <div class="row">${icon(id,40)}<div><div class="t" style="font-size:16px">${EMAIL}</div><div class="cap">${sub(id)}</div></div></div>
+  ${a.resets.length?`<div class="banner row">${I.gift}<span class="grow">${a.resets.length} free reset${a.resets.length>1?'s':''}. Next expires ${a.resets[0][1]}.</span></div>`:''}
+  <div class="equal">${a.windows.map(w=>`<div class="card"><span class="dim">${w.n}</span>${pct(w)}${bar(w.u,level(w.u,id),8)}<span class="cap">Resets in ${w.reset}</span><span class="cap ${w.warn?'warn':''}">${w.rate}${w.warn?' · '+w.warn:''}</span></div>`).join('')}</div>
+  <div class="card"><div class="row between"><span class="t">All limits</span>${rangePick()}</div>${chart(id)}</div>
+  <div class="two"><div class="card"><span class="t">Activity</span>${calendar(id,16)}</div>${a.windows.length>1?`<div class="card"><span class="t">5-hour sessions</span>${sessions(id,110)}</div>`:'<div></div>'}</div>
+  ${a.breakdown?`<div class="card"><span class="t">Usage by product</span>${split()}${splitNote}</div>`:''}
+  ${a.models?`<div class="card"><span class="t">Daily use by model</span>${models(id)}</div>`:''}
+  <div class="card"><span class="t">Free resets</span>${resetRows(id)}</div>`}};
+
+// ---------- menu bar ----------
+const mbIcon=id=>icon(id,16);
+const mbRight=x=>`<div class="menubar">${x}<span class="num">⌁</span><span class="num">Thu 2:10 PM</span></div>`;
+const mbItem=(d,id,u,bang)=>{
+ const bars=bang?'':`<span style="display:flex;gap:2px;align-items:flex-end">${A[id].windows.map(w=>`<span style="width:4px;height:13px;border-radius:1.5px;background:var(--line);display:flex;align-items:flex-end"><span style="width:4px;height:${Math.max(2,13*w.u/100)}px;border-radius:1.5px;background:var(--text)"></span></span>`).join('')}</span>`;
+ return `<span class="row" style="gap:5px">${mbIcon(id)}${bars}<span class="num">${bang?'!':u+'%'}</span></span>`};
+function menubar(d){return `<div class="label">Normal</div>${mbRight(mbItem(d,'claude',72))}
+ <div class="label">Nearly full</div>${mbRight(mbItem(d,'codex',93))}
+ <div class="label">Sign-in expired</div>${mbRight(mbItem(d,'claude',0,true))}
+ <div class="label">Loading, or no account signed in</div>${mbRight(I.gauge)}
+ <p class="cap" style="max-width:320px;margin-top:10px">One bar per limit, rising and falling with use; the number is the fullest. Monochrome in every scheme, so it suits any menu bar.</p>`}
+
+// ---------- dashboard ----------
+const bell=svg('<path d="M4 11V7a4 4 0 0 1 8 0v4l1.500 1.500h-11zM6.500 14.500h3"/>',14);
+const tabs=sel=>IDS.map(x=>`<span class="tab ${x===sel?'on':''}" style="--c:var(--${x})">${icon(x,18)}${A[x].name}</span>`).join('')+`<span class="tab ${sel==='notes'?'on':''}" style="--c:var(--accent)">${bell} Notifications</span>`;
+const dashWin=(d,id,body,t)=>`<div class="win dash"><div class="head">${tabs(id)}<span class="grow"></span>${updated(t)}<span class="ib">${I.refresh}</span><span class="ib">${I.gear}</span></div><div class="body">${body}</div></div>`;
+function dashboard(d,id){return dashWin(d,id,D[d].dashBody(id))}
+// Texts are the ones Rules.swift really sends.
+const LOG=[['Today',[
+ ['2:02 PM','claude','Rule','Claude 5-hour passed 70%',"You're at 71%."],
+ ['1:40 PM','claude','Pace','Claude 5-hour is filling fast',"At this pace it's full in about 115 min."],
+ ['11:15 AM','codex','Reset','Codex 5-hour has reset','Now at 3%.'],
+ ['9:05 AM','codex','Rule','Codex Weekly passed 90%',"You're at 91%. You have 2 free resets, next expires Dec 11."]]],
+ ['Yesterday',[
+ ['6:20 PM','claude','Free reset','Free Claude reset expiring','Expires within 3 days (Dec 4).'],
+ ['4:51 PM','claude','Reset','Claude 5-hour resets soon','In about 9 min.'],
+ ['10:00 AM','codex','Free reset','New free Codex reset','Expires Dec 18.'],
+ ['8:30 AM','cursor','Sign-in','Cursor sign-in expired','Sign in again from Settings.']]]];
+const KIND={Rule:'var(--accent)',Pace:'var(--warning)',Reset:'var(--ok)','Free reset':'var(--p1)','Sign-in':'var(--critical)'};
+function notifications(){
+ const filters=`<div class="row between"><span class="seg">${['All','Rules','Resets','Free resets','Sign-in'].map((x,i)=>`<span class="${i?'':'on'}">${x}</span>`).join('')}</span><span class="btn">Clear all</span></div>`;
+ const list=LOG.map(([day,items])=>`<span class="t">${day}</span><div class="group">${items.map(([time,id,k,title,body])=>`<div>${icon(id,24)}<span class="grow"><div class="t">${title}</div><div class="cap">${body}</div></span><span class="pill" style="color:${KIND[k]}">${k}</span><span class="cap num" style="width:56px;text-align:right">${time}</span></div>`).join('')}</div>`).join('');
+ const empty=`<div class="label">Nothing yet</div><div class="win dash"><div class="head">${tabs('notes')}</div><div class="body" style="align-items:center;padding:32px">${bell}<span class="dim">No notifications yet.</span><span class="cap">Alerts from your rules, resets and sign-in problems will be listed here.</span><button class="btn">Alert settings</button></div></div>`;
+ return dashWin('A','notes',filters+list+'<div class="cap">Kept for 30 days on this Mac. The list starts when this is built.</div>')+empty}
+function dashStates(d){const wrap='card';return ['loading','out','expired'].map((k,i)=>{
+ const id=IDS[i];
+ const msg=`<div class="${wrap}" style="display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:150px">${k==='loading'?'<div class="skel" style="width:60%"></div><div class="skel" style="width:45%"></div>':icon(id,36)}${stateText(k)}${stateBtn(k)}${k==='expired'?'<span class="cap">Your history is kept. Sign in to update it.</span>':''}</div>`;
+ const keep=k==='expired'?`<div class="${wrap}" style="opacity:.6;display:flex;flex-direction:column;gap:8px"><span class="t">All limits (up to the last update)</span>${chart('codex'===id?'codex':'cursor')}</div>`:'';
+ return `<div class="label">${STATE[k][0]}</div>${dashWin(d,id,msg+keep,k==='loading'?'…':'2 hr')}`}).join('')}
+
+// ---------- settings ----------
+const PAGES=['Display','Theme','Accounts','Alerts','Dev testing'],PI=['▭','◐','◉','◔','⚒'];
+function setShell(d,page,content){
+ return `<div class="win set"><div class="toolbar">${PAGES.map((p,i)=>`<div class="${p===page?'on':''}"><span style="font-size:16px">${PI[i]}</span>${p}</div>`).join('')}</div><div class="body">${content}</div></div>`}
+const group=rows=>`<div class="group">${rows.map(r=>`<div>${r}</div>`).join('')}</div>`;
+const lr=(l,r)=>`<span class="grow">${l}</span>${r}`;
+const sec=t=>`<span class="t">${t}</span>`;
+const pick=v=>`<span class="btn">${v} ⌃⌄</span>`;
+function themeCards(sel){return `<span class="t">Theme</span><div class="two">${Object.entries(SCHEMES).map(([k,[name]])=>`<div class="${k}" style="background:var(--surface);color:var(--text);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;border:2px solid ${k===sel?'var(--accent)':'var(--line)'}">${['claude','codex','cursor'].map((c,i)=>bar([72,45,20][i],`var(--${c})`)).join('')}<div class="row between"><span class="t">${name.replace(' (default)','')}</span><span>${k===sel?'✓':''}</span></div></div>`).join('')}</div><span class="cap">Applies at once to the popover, Dashboard and Settings. The menu bar item stays monochrome.</span>`}
+function settings(d){
+ const theme=themeCards(SCHEME);
+ const display=sec('Menu bar')+group([lr('Show',pick('Auto')),lr('Preview',mbItem(d,'claude',72))])+`<span class="cap">Auto shows the account whose usage changed most recently. The number is its fullest limit.</span>`;
+ const rows=[['claude','Signed in','ok','Sign out'],['codex','Sign-in expired','crit','Sign in again'],['cursor','Not signed in','dim','Sign in']];
+ const col={ok:'var(--ok)',crit:'var(--critical)',dim:'var(--dim)'};
+ const acct=([id,s,c,b])=>`${icon(id)}<span class="grow"><div class="t">${A[id].name} ${s==='Signed in'?`<span class="pill">${A[id].plan}</span>`:''}</div>${s==='Signed in'?`<div class="cap">${EMAIL}</div>`:''}<div class="cap" style="color:${col[c]}">● ${s}</div></span><button class="btn ${c==='crit'?'pri':''}">${b}</button>`;
+ const accounts=sec('Accounts')+group(rows.map(acct))+
+  `<span class="cap">You sign in on each provider's own page. Limit Lantern never sees your password.</span><span class="cap">While checking: <span class="dim">● Checking…</span></span>`;
+ const rules=['When any limit crosses above 80%','When any limit crosses above 90%','When any limit crosses above 100%','10 min before any limit resets, if at least 80% used','When any limit has reset, if at least 80% used'];
+ const alerts=sec('Rules')+group([...rules.map((r,i)=>`<span class="sw ${i===2?'off':''}"></span><span class="grow">${r}</span><span title="Edit">✎</span><span title="Delete">🗑</span>`),'<span>＋ Add rule</span>'])+
+  sec('Other alerts')+group(['New and expiring free resets','On course to hit a limit within 2 hours','Sign-in expired'].map(x=>lr(x,'<span class="sw"></span>')));
+ const dev=sec('Usage request')+group(IDS.map((id,i)=>lr(A[id].name,`<span class="dim">${['Working','Not signed in','Checking…'][i]}</span><button class="btn">Check</button>`)))+
+  sec('Notifications')+group([lr('Test notification','<span class="dim">Sent</span><button class="btn">Send test</button>'),lr('One of each alert','<button class="btn">Send samples</button>')]);
+ const editor=(title,rows,summary)=>`<div class="label">${title}</div><div class="win sheet"><div class="body">${group(rows)}<span class="dim">${summary}</span><div class="row" style="justify-content:flex-end"><button class="btn">Cancel</button><button class="btn pri">Save</button></div></div></div>`;
+ const step=v=>`<span class="btn num">${v}</span><span class="btn">⌃⌄</span>`;
+ const base=does=>[lr('When',pick('weekly')),lr('Does',pick(does)),lr('On',pick('All accounts'))];
+ return PAGES.map((p,i)=>`<div class="label">${p}</div>`+setShell(d,p,[display,theme,accounts,alerts,dev][i])+(p==='Alerts'?
+  editor('Rule editor: crosses above',[...base('crosses above'),lr('Percent used',step(90))],'When weekly crosses above 90%')+
+  editor('Rule editor: is about to reset',[...base('is about to reset'),lr('Minutes before',step(10)),lr('Only if used at least (%)',step(80))],'10 min before weekly resets, if at least 80% used')+
+  editor('Rule editor: has reset',[...base('has reset'),lr('Only if used at least (%)',step(80))],'When weekly has reset, if at least 80% used'):'')).join('')}
+
+// ---------- page: columns are colour schemes ----------
+const SCHEMES={warm:['Warm dark (default)','Brown-black with clay, sage and amber. Easiest on the eyes.'],
+ neon:['Neon Dracula','Near black with saturated neon and a soft glow on bars and lines.']};
+const OPT={surface:{menubar:'Menu bar',popover:'Popover',dashboard:'Dashboard',notes:'Notifications',settings:'Settings',states:'States'},
+ scheme:{all:'Side by side',warm:'Warm dark',neon:'Neon Dracula'}};
+const S={surface:'popover',scheme:'all'};
+for(const [k,v] of new URLSearchParams(location.hash.slice(1)))S[k]=v;
+let SCHEME='warm';
+const view=()=>({menubar:()=>menubar('A'),popover:()=>D.A.popover()+legend(),settings:()=>settings('A'),notes:notifications,
+ dashboard:()=>IDS.map(id=>`<div class="label">${A[id].name} tab</div>`+dashboard('A',id)+(id==='claude'?splitStates():'')).join(''),
+ states:()=>`<div class="label">Popover</div>${D.A.popover(true)}<div class="label">Dashboard</div><div class="dz">${dashStates('A')}</div><p class="cap" style="margin-top:10px">Menu bar states are under “Menu bar”.</p>`})[S.surface]();
+function render(){
+ for(const el of document.querySelectorAll('.ctl'))el.innerHTML=Object.entries(OPT[el.dataset.k]).map(([v,t])=>`<button data-v="${v}" class="${S[el.dataset.k]===v?'on':''}">${t}</button>`).join('');
+ const list=S.scheme==='all'?Object.keys(SCHEMES):[S.scheme];
+ document.querySelector('main').innerHTML=`<section class="theme"><div class="cols">${list.map(k=>`<div class="col ${k}"><h2>${SCHEMES[k][0]}</h2><p>${SCHEMES[k][1]}</p><div class="v">${(SCHEME=k,view())}</div></div>`).join('')}</div></section>`;
+ // Shrink wide surfaces so both fit side by side.
+ const wide={dashboard:700,notes:700,settings:540}[S.surface];
+ const all=S.scheme==='all';
+ if(wide)document.querySelectorAll('.v').forEach(e=>e.style.zoom=all?Math.max(.5,Math.min(1,(innerWidth-130)/2/wide)):1);
+ document.querySelectorAll('.dz').forEach(e=>e.style.zoom=all?.5:1);
+}
+document.querySelector('header').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[b.parentNode.dataset.k]=b.dataset.v;history.replaceState(null,'','#'+new URLSearchParams(S));render()};
+// chart hover: crosshair and values
+document.addEventListener('mousemove',e=>{
+ document.querySelectorAll('.chart').forEach(c=>{
+  const box=c.querySelector('svg').getBoundingClientRect(),tip=c.querySelector('.tip'),hair=c.querySelector('.hair');
+  const [l,r,w,hrs,ahead]=c.dataset.g.split(',').map(Number);
+  const x=(e.clientX-box.left)/box.width*w,t=(x-l)/(r-l)*(hrs+ahead)-hrs;
+  const inside=e.clientY>=box.top&&e.clientY<=box.bottom&&x>=l&&x<=r&&t<=0;
+  tip.style.display=inside?'block':'none';hair.setAttribute('visibility',inside?'visible':'hidden');
+  if(!inside)return;
+  const i=Math.max(0,Math.round((t+hrs)*2));
+  hair.setAttribute('x1',x);hair.setAttribute('x2',x);
+  tip.innerHTML=`${Math.round(-t)} h ago<br>`+JSON.parse(c.dataset.s).map(s=>`${s.n}: <b>${s.v[i]}%</b>`).join('<br>');
+  tip.style.left=(x>w*.6?x/w*100-22:x/w*100+2)+'%';
+ });
+});
+addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>

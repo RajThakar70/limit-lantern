@@ -1,0 +1,33 @@
+# Architecture
+
+Swift package (no .xcodeproj), macOS 15+, SwiftUI. Dev app `./scripts/run.sh` (LimitLantern-dev, ID `dev.llmusagetracker.app`), release `./scripts/dmg.sh`
+(Limit Lantern, ID `dev.limitlantern.app`), tests `./scripts/test.sh`. `scripts/bundle.sh` assembles the .app.
+
+`Sources/LimitLantern/`
+
+| File | Does |
+|---|---|
+| `App.swift` | Scenes, Dock click, menu bar label |
+| `Models.swift` | `ProviderID`, `UsageSnapshot`, `UsageWindow`, `FreeReset` |
+| `Providers/` | Fetch and parse, one file per provider |
+| `Session.swift` | Cookie-scoped GETs (no redirects), sign out |
+| `UsageStore.swift` | State and background refresh loop |
+| `Polling.swift`, `Forecast.swift`, `History.swift` | Timing, burn rate, JSON history |
+| `Notifications/` | `AlertSettings` (user rules), `Rules` (pure), `Notifier`, `PhonePush` (ntfy), `Samples` |
+| `PopoverView.swift`, `Dashboard/`, `Settings/`, `Components.swift` | UI |
+| `NotificationBell.swift`, `Dashboard/ChartHover.swift`, `Dashboard/SplitRow.swift` | Unread bell; chart popups; 70/30 row |
+| `Activity.swift`, `JSONFile.swift` | Trend, daily use, sessions, product records; JSON storage |
+| `MenuBarIcon.swift`, `ProviderIcon.swift` | Menu bar image and which account; provider app icons |
+| `Theme.swift` | Both color schemes, icons, spacing, fonts. Windows use `.themed()` (also colors the title bar; `ResetSizeOnClose` keeps default sizes) |
+
+Views the popover and Dashboard draw take plain values (`...Content`), so they can be rendered with
+sample data. `UsageStore` can't be created in tests (notifications need the app bundle).
+
+Stored on the Mac: sign-in cookies (WebKit data store; load it with `dataRecords` before reading),
+`~/Library/Application Support/<app name>/` (`history.json`, `shares.json`, `notifications.json`), alert rules and flags
+(UserDefaults). Emails are shown, never saved.
+
+Failed requests are logged (host and status only):
+`log show --predicate 'subsystem == "dev.llmusagetracker.app"' --last 1h`
+
+Without Xcode: no SwiftData macros, no `#Preview`; tests need the flags in `scripts/test.sh`.

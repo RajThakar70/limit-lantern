@@ -1,0 +1,169 @@
+import SwiftUI
+
+extension View {
+    /// The standard card.
+    func card(padding: CGFloat = Theme.Spacing.l) -> some View {
+        self.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(padding)
+            .background(Theme.Colors.card, in: .rect(cornerRadius: Theme.Radius.card))
+    }
+
+    /// Applied at the root of every window: dark, themed, no focus rings.
+    /// The `id` redraws everything when the scheme changes.
+    func themed() -> some View { modifier(Themed()) }
+}
+
+private struct Themed: ViewModifier {
+    @AppStorage(Theme.schemeKey) private var scheme = Theme.Scheme.warm.rawValue
+
+    func body(content: Content) -> some View {
+        content
+            .id(scheme)
+            .foregroundStyle(Theme.Colors.text)
+            .tint(Theme.Colors.button)
+            .background(Theme.Colors.surface)
+            // The window itself, title bar included, in the theme's color, focused or not.
+            .containerBackground(Theme.Colors.surface, for: .window)
+            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+            .preferredColorScheme(.dark)
+            .focusEffectDisabled()
+    }
+}
+
+/// Windows open at their default size, also after being resized and closed.
+struct ResetSizeOnClose: NSViewRepresentable {
+    let size: CGSize
+
+    func makeNSView(context: Context) -> Watcher { Watcher(size: size) }
+    func updateNSView(_ view: Watcher, context: Context) {}
+
+    final class Watcher: NSView {
+        let size: CGSize
+
+        init(size: CGSize) {
+            self.size = size
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError("not used") }
+
+        override func viewDidMoveToWindow() {
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            NotificationCenter.default.addObserver(self, selector: #selector(reset),
+                                                   name: NSWindow.willCloseNotification, object: window)
+            // macOS may restore an old size on first opening; run after that.
+            DispatchQueue.main.async { [weak self] in self?.reset() }
+        }
+
+        @objc private func reset() {
+            guard let window else { return }
+            let top = window.frame.maxY
+            window.setContentSize(size)
+            window.setFrameTopLeftPoint(NSPoint(x: window.frame.minX, y: top))
+        }
+    }
+}
+
+/// macOS greys out minimise and zoom on Settings windows; turn them back on.
+struct AllWindowButtons: NSViewRepresentable {
+    func makeNSView(context: Context) -> Enabler { Enabler() }
+    func updateNSView(_ view: Enabler, context: Context) { view.enableSoon() }
+
+    final class Enabler: NSView {
+        override func viewDidMoveToWindow() {
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            // SwiftUI can switch them off again, so repeat whenever the window is used.
+            NotificationCenter.default.addObserver(self, selector: #selector(enable),
+                                                   name: NSWindow.didBecomeKeyNotification, object: window)
+            enableSoon()
+        }
+
+        func enableSoon() {
+            DispatchQueue.main.async { [weak self] in self?.enable() }
+        }
+
+        @objc private func enable() {
+            guard let window else { return }
+            window.styleMask.formUnion([.miniaturizable, .resizable])
+            window.standardWindowButton(.miniaturizeButton)?.isEnabled = true
+            window.standardWindowButton(.zoomButton)?.isEnabled = true
+        }
+    }
+}
+
+struct UsageBar: View {
+    let fraction: Double
+    let provider: ProviderID
+    let height: CGFloat
+
+    var body: some View {
+        let color = Theme.Colors.usage(fraction, of: provider)
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(color.opacity(0.2))
+                if fraction > 0 {
+                    // At least a dot, so a tiny amount is still visible.
+                    Capsule().fill(color)
+                        .frame(width: max(height, geometry.size.width * min(fraction, 1)))
+                        .shadow(color: Theme.glow(color), radius: 4)
+                }
+            }
+        }
+        .frame(height: height)
+    }
+}
+
+/// ▲ rising, ▼ dropped, – unchanged. Neutral, except when on course to fill before the reset.
+struct TrendMark: View {
+    let trend: Trend
+    let willFill: Bool
+
+    var body: some View {
+        Text(trend == .up ? "▲" : trend == .down ? "▼" : "–")
+            .font(Theme.Fonts.caption)
+            .foregroundStyle(trend == .up && willFill ? Theme.Colors.warning : Theme.Colors.dim)
+            .help(trend == .up ? "Rising" : trend == .down ? "Dropped" : "No change")
+            .accessibilityLabel(trend == .up ? "Rising" : trend == .down ? "Dropped" : "No change")
+    }
+}
+
+/// One limit: name, big percentage with trend, bar, countdown.
+struct LimitColumn: View {
+    let provider: ProviderID
+    let window: UsageWindow
+    let trend: Trend
+    let willFill: Bool
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(window.usedFraction?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
+                    .font(Theme.Fonts.percent).monospacedDigit()
+                    .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
+                TrendMark(trend: trend, willFill: willFill)
+            }
+            UsageBar(fraction: window.usedFraction ?? 0, provider: provider, height: 8)
+            if let resetsAt = window.resetsAt {
+                Text(countdownText(to: resetsAt, now: now))
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Resets in 1 hr, 50 min"
+func countdownText(to date: Date, now: Date) -> String {
+    let left = date.timeIntervalSince(now)
+    guard left >= 60 else { return "Resetting now" }
+    let text = Duration.seconds(left).formatted(
+        .units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2))
+    return "Resets in \(text)"
+}
+
+func shortDay(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
