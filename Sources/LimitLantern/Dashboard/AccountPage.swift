@@ -11,6 +11,7 @@ struct AccountPage: View {
     let shares: [ShareDay]
     let openSettings: () -> Void
     let openNotifications: () -> Void
+    var week: WeekSummary? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
@@ -20,6 +21,7 @@ struct AccountPage: View {
                 limits(snapshot)
                 charts(snapshot)
                 activity(snapshot)
+                if let week { thisWeek(week) }
             } else {
                 signedOut
                 if !samples.isEmpty {
@@ -88,6 +90,29 @@ struct AccountPage: View {
 
     private func productSplit(_ snapshot: UsageSnapshot) -> some View {
         ProductSplit(current: snapshot.breakdown, shares: shares).card(padding: Theme.Spacing.xl)
+    }
+
+    private func thisWeek(_ week: WeekSummary) -> some View {
+        var figures = [("Highest weekly", week.peakWeekly.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"),
+                       ("Reached 90%", "\(week.timesNearlyFull)×"),
+                       ("Active days", "\(week.activeDays) of 7")]
+        if week.resetsGained > 0 { figures.append(("Resets gained", "\(week.resetsGained)")) }
+        if week.resetsExpired > 0 { figures.append(("Resets expired", "\(week.resetsExpired)")) }
+        return VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            Text("This week").font(Theme.Fonts.title)
+            HStack(alignment: .top, spacing: Theme.Spacing.xl) {
+                ForEach(figures, id: \.0) { name, value in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(value).font(Theme.Fonts.percent).monospacedDigit()
+                        Text(name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            Text("From what was recorded while Limit Lantern ran.")
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+        }
+        .card(padding: Theme.Spacing.xl)
     }
 
     private func limits(_ snapshot: UsageSnapshot) -> some View {

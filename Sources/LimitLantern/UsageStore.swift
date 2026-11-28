@@ -10,6 +10,8 @@ final class UsageStore {
     private(set) var shares = JSONFile<ShareDay>.appSupport("shares.json").load()
     /// Notifications raised, newest first, kept 30 days.
     private(set) var log = JSONFile<LogEntry>.appSupport("notifications.json").load()
+    /// Free resets seen so far, for the weekly summary.
+    private(set) var resetRecords = JSONFile<ResetRecord>.appSupport("resets.json").load()
     /// When the list was last looked at.
     private(set) var seen = UserDefaults.standard.object(forKey: "notificationsSeen") as? Date ?? .distantPast
 
@@ -46,6 +48,7 @@ final class UsageStore {
             await self?.notifier.requestPermission()
             while let self {
                 await self.refresh()
+                self.sendWeeklyIfDue()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -95,6 +98,26 @@ final class UsageStore {
         JSONFile<LogEntry>.appSupport("notifications.json").save([])
     }
 
+    func weekSummary(_ id: ProviderID) -> WeekSummary {
+        Weekly.summary(samples: history.samples.filter { $0.provider == id.rawValue },
+                       resets: resetRecords.filter { $0.provider == id }, now: .now)
+    }
+
+    private func sendWeeklyIfDue() {
+        let key = "weeklySent"
+        let last = UserDefaults.standard.object(forKey: key) as? Date
+        // The first run only starts the clock. Wait for fresh data before reporting.
+        guard let last else { return UserDefaults.standard.set(Date.now, forKey: key) }
+        guard Weekly.dueSince(lastSent: last, now: .now), !snapshots.isEmpty else { return }
+        UserDefaults.standard.set(Date.now, forKey: key)
+        guard alerts.weekly != false,
+              let notice = Weekly.notice(Dictionary(uniqueKeysWithValues: snapshots.keys.map { ($0, weekSummary($0)) })),
+              let id = snapshots.keys.first
+        else { return }
+        record([notice], for: id)
+        if !alerts.isQuiet(.now) { Notifier.deliver(notice) }
+    }
+
     func trend(_ id: ProviderID, _ window: UsageWindow) -> Trend {
         guard let used = window.usedFraction else { return .flat }
         return Activity.trend(history.samples.filter { $0.provider == id.rawValue },
@@ -128,6 +151,8 @@ final class UsageStore {
                 JSONFile.appSupport("shares.json").save(shares)
             }
             expired.remove(id)
+            resetRecords = Weekly.track(snapshot.freeResets, of: id, into: resetRecords, now: .now)
+            JSONFile.appSupport("resets.json").save(resetRecords)
         } catch {
             errors[id] = error.localizedDescription
             // Signed out: old numbers would mislead. Other errors keep the last good ones.

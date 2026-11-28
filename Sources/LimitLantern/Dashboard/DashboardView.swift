@@ -9,6 +9,8 @@ struct DashboardView: View {
         for (id, snapshot) in store.snapshots {
             for window in snapshot.windows { trends[id, default: [:]][window.name] = store.trend(id, window) }
         }
+        var weeks: [ProviderID: WeekSummary] = [:]
+        for id in store.snapshots.keys { weeks[id] = store.weekSummary(id) }
         return DashboardContent(
             snapshots: store.snapshots, samples: store.history.samples, forecasts: store.forecasts,
             trends: trends, errors: store.errors, expired: store.expired, shares: store.shares,
@@ -18,7 +20,8 @@ struct DashboardView: View {
                 openSettings()
                 NSApp.activate()
             },
-            clearLog: store.clearLog, hasUnread: store.hasUnread, markSeen: store.markSeen)
+            clearLog: store.clearLog, hasUnread: store.hasUnread, markSeen: store.markSeen,
+            weeks: weeks)
             .themed()
     }
 }
@@ -45,6 +48,7 @@ struct DashboardContent: View {
     var clearLog: () -> Void = {}
     var hasUnread = false
     var markSeen: () -> Void = {}
+    var weeks: [ProviderID: WeekSummary] = [:]
     @AppStorage("dashboardAccount") private var selected = ProviderID.claude.rawValue
 
     var body: some View {
@@ -65,7 +69,8 @@ struct DashboardContent: View {
                                     error: errors[id], isExpired: expired.contains(id),
                                     shares: shares.filter { $0.provider == id.rawValue },
                                     openSettings: openSettings,
-                                    openNotifications: { selected = Self.notificationsTab })
+                                    openNotifications: { selected = Self.notificationsTab },
+                                    week: weeks[id])
                     }
                 }
                 .padding(Theme.Spacing.xl)
