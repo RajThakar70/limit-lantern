@@ -4,6 +4,7 @@
 **(owner)** = needs you. Finished work is in `git log`.
 
 ## Check (built, not yet tried by the owner)
+- [ ] Weekly summary card and Monday notification; quiet hours during a real alert; token chart
 - [ ] Sign out and back in after the security change; the sign-in window shows the address
 - [ ] Real alerts arrive during normal use
 - [ ] Sign-in window closes by itself after signing in
@@ -14,13 +15,8 @@
 - [ ] Rearranged Dashboard; free reset details under the bell; Codex model chart
 - [ ] Sample alerts all appear
 
-## Later graphs
-- [ ] Token counts from local logs (design waiting for approval, specs/)
-
 ## Next
-- [ ] **(owner)** Decide on cookie storage: Keychain tested, prompts after every update (specs/)
 - [ ] Watch for a false "Sign-in expired"; the cause was never reproduced
-- [ ] Weekly summary (design waiting for approval, specs/)
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
 ## Public release (open source, direct download)
@@ -46,5 +42,4 @@
 ## Later
 - iOS app (see product.md). ntfy phone alerts are built
 - Cursor money values and paid plans (needs a paid account)
-- Slower polling on battery, quiet hours (design waiting for approval, specs/)
 - More providers, widgets (needs Xcode), paid features

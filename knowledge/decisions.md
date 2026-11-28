@@ -32,6 +32,10 @@
 - The sign-in window closes itself once a usage request succeeds.
 - Open source under MIT. The public repo starts from one clean commit; earlier history stays local
   (branch `local-history`, never push it).
+- Quiet hours silence Mac and phone but still list alerts. Battery or Low Power Mode: 15 min checks.
+- Weekly notice from Monday 9:00, once; never on the first run.
+- Token counts: opt-in, from local logs, counts only, this Mac only; provider data stays primary; no cost.
+- Cookies stay in WebKit's store: Keychain would prompt after every update with ad-hoc signing (tested).
 - Multiple accounts: later version. When built, each needs its own web data store, plus
   account IDs in history, alerts and UI, and it can't be tested without a second account.
 - Lessons from this build live in the personal skill `~/.claude/skills/macos-menubar-app/` (playbook,

@@ -5,7 +5,7 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Cursor usage and fr
 
 ## Now
 App is feature-complete for a first share: themed popover, Dashboard and Settings, alerts (Mac and
-ntfy phone push confirmed), DMG pipeline. 35 tests pass. Security findings fixed; renamed to Limit Lantern; MIT license.
+ntfy phone push confirmed), DMG pipeline. 46 tests pass. Weekly summary, quiet hours, battery saving and local token counts added. Security findings fixed; renamed to Limit Lantern; MIT license.
 
 ## Next step
 (Owner) sign out and back in once in the app, and try the DMG. Then task/TASKS.md "Public release".

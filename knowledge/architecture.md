@@ -18,13 +18,14 @@ Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/s
 | `NotificationBell.swift`, `Dashboard/ChartHover.swift`, `Dashboard/SplitRow.swift` | Unread bell; chart popups; 70/30 row |
 | `Activity.swift`, `JSONFile.swift` | Trend, daily use, sessions, product records; JSON storage |
 | `MenuBarIcon.swift`, `ProviderIcon.swift` | Menu bar image and which account; provider app icons |
+| `Weekly.swift`, `Tokens.swift`, `Power.swift` | Weekly summary and reset records; local log reader; battery |
 | `Theme.swift` | Both color schemes, icons, spacing, fonts. Windows use `.themed()` (also colors the title bar; `ResetSizeOnClose` keeps default sizes) |
 
 Views the popover and Dashboard draw take plain values (`...Content`), so they can be rendered with
 sample data. `UsageStore` can't be created in tests (notifications need the app bundle).
 
 Stored on the Mac: sign-in cookies (WebKit data store; load it with `dataRecords` before reading),
-`~/Library/Application Support/<app name>/` (`history.json`, `shares.json`, `notifications.json`), alert rules and flags
+`~/Library/Application Support/<app name>/` (`history.json`, `shares.json`, `notifications.json`, `resets.json`), alert rules and flags
 (UserDefaults). Emails are shown, never saved.
 
 Failed requests are logged (host and status only):

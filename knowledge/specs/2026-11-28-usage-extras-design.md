@@ -1,6 +1,6 @@
 # Design: quiet hours and power saving, weekly summary, local token counts
 
-Status: proposed, waiting for approval. Intent: fewer unwanted alerts and requests, and a view of
+Status: approved and built 2026-11-28. Intent: fewer unwanted alerts and requests, and a view of
 how the week went.
 
 ## Quiet hours and power saving (task 28)
