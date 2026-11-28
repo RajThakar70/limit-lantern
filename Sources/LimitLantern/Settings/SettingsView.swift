@@ -22,7 +22,7 @@ struct SettingsView: View {
         }
         .frame(minWidth: 540, maxWidth: .infinity, minHeight: 460, maxHeight: .infinity)
         .background(AllWindowButtons())
-        .themed()
+        .themed(opaqueToolbar: true)
         .onAppear { NSApp.activate() }
     }
 }
