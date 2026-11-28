@@ -12,6 +12,10 @@ final class UsageStore {
     private(set) var log = JSONFile<LogEntry>.appSupport("notifications.json").load()
     /// Free resets seen so far, for the weekly summary.
     private(set) var resetRecords = JSONFile<ResetRecord>.appSupport("resets.json").load()
+    /// Token counts from local logs, last 30 days. Empty unless the user turned reading on.
+    private(set) var tokens: [ProviderID: [TokenRecord]] = [:]
+    @ObservationIgnored private let tokenReader = TokenReader()
+    @ObservationIgnored private var tokensRead = Date.distantPast
     /// When the list was last looked at.
     private(set) var seen = UserDefaults.standard.object(forKey: "notificationsSeen") as? Date ?? .distantPast
 
@@ -49,6 +53,7 @@ final class UsageStore {
             while let self {
                 await self.refresh()
                 self.sendWeeklyIfDue()
+                await self.readTokens()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -116,6 +121,19 @@ final class UsageStore {
         else { return }
         record([notice], for: id)
         if !alerts.isQuiet(.now) { Notifier.deliver(notice) }
+    }
+
+    static let readLogsKey = "readLocalTokens"
+
+    /// At most every 5 minutes, unless forced (the switch was just changed).
+    func readTokens(force: Bool = false) async {
+        guard UserDefaults.standard.bool(forKey: Self.readLogsKey) else { return tokens = [:] }
+        guard force || Date.now.timeIntervalSince(tokensRead) > (Power.isSaving ? 900 : 300) else { return }
+        tokensRead = .now
+        let since = Date.now - History.keep
+        for id in [ProviderID.claude, .codex] {
+            tokens[id] = await tokenReader.read(id, since: since)
+        }
     }
 
     func trend(_ id: ProviderID, _ window: UsageWindow) -> Trend {
