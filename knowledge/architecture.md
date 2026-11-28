@@ -1,6 +1,6 @@
 # Architecture
 
-Swift package (no .xcodeproj), macOS 15+, SwiftUI. Dev app `./scripts/run.sh` (LimitLantern-dev, ID `dev.llmusagetracker.app`), release `./scripts/dmg.sh`
+Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/screenshots.sh`. Dev app `./scripts/run.sh` (LimitLantern-dev, ID `dev.llmusagetracker.app`), release `./scripts/dmg.sh`
 (Limit Lantern, ID `dev.limitlantern.app`), tests `./scripts/test.sh`. `scripts/bundle.sh` assembles the .app.
 
 `Sources/LimitLantern/`

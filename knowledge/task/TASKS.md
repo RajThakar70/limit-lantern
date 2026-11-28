@@ -30,7 +30,6 @@
 - [ ] First GitHub release with the DMG and its SHA-256 checksum
 - [ ] Auto-update: Sparkle with releases on GitHub. Prove a real update of an un-notarized app first;
   with the hardened runtime, library validation must be disabled for it
-- [ ] README screenshots made from sample data
 - [ ] CONTRIBUTING and issue templates
 - [ ] **(owner)** Turn on private vulnerability reporting; check the name for trademarks
 - [ ] **(owner)** Legal review of provider terms
