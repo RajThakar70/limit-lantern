@@ -56,11 +56,32 @@ struct AlertRule: Codable, Identifiable, Equatable {
     }
 }
 
+/// Times of day with no notifications, in minutes after midnight.
+struct QuietHours: Codable, Equatable {
+    var isOn = false
+    var from = 22 * 60
+    var to = 7 * 60
+
+    func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard isOn, from != to else { return false }
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        return from < to ? minute >= from && minute < to : minute >= from || minute < to
+    }
+}
+
 struct AlertSettings: Codable, Equatable {
     var rules: [AlertRule]
     var freeResets = true
     var pace = true
     var signIn = true
+    // Added later, so optional: settings saved by an older version must still load.
+    var quiet: QuietHours?
+    var weekly: Bool?                   // nil means on
+
+    func isQuiet(_ date: Date, calendar: Calendar = .current) -> Bool {
+        quiet?.contains(date, calendar: calendar) == true
+    }
 
     static var standard: AlertSettings {
         AlertSettings(rules: [80, 90, 100].map { AlertRule(percent: $0) } + [

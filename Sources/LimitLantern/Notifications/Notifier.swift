@@ -22,14 +22,15 @@ final class Notifier {
         let notices = Rules.notices(id, snapshot, forecasts: forecasts, settings: settings,
                                     state: &state, now: .now)
         save()
-        notices.forEach(Self.deliver)
+        // In quiet hours they are listed under the bell, but make no noise.
+        if !settings.isQuiet(.now) { notices.forEach(Self.deliver) }
         return notices
     }
 
     func signedOut(_ id: ProviderID, settings: AlertSettings) -> [Notice] {
         let notice = Rules.signedOut(id, settings: settings, state: &state)
         save()
-        notice.map(Self.deliver)
+        if !settings.isQuiet(.now) { notice.map(Self.deliver) }
         return notice.map { [$0] } ?? []
     }
 
