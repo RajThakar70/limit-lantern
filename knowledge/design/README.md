@@ -5,8 +5,8 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
 (2026-11-26); the Swift code is now the reference. Numbers are made up.
 
 ## New in this round
-- Trend mark beside each percentage: ▲ rising (warning color if full before reset), ▼ went down,
-  – unchanged. **Assumed meaning** of the owner's "icons increasing and decreasing": confirm.
+- Trend mark beside each percentage: ▲ rising, ▼ went down, – unchanged. Neutral color; only ▲ turns
+  warning color when the limit would fill before resetting.
 - Claude usage by product over time; donut on the first day.
 - Notifications tab in the Dashboard, with filters and an empty state.
 
