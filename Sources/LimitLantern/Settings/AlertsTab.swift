@@ -28,6 +28,16 @@ struct AlertsTab: View {
                 Button("Add rule", systemImage: "plus") { editing = AlertRule() }
             }
             .listRowBackground(Theme.Colors.card)
+            Section("Quiet hours") {
+                Toggle("No notifications during these hours", isOn: quiet.isOn)
+                if quiet.wrappedValue.isOn {
+                    DatePicker("From", selection: time(quiet.from), displayedComponents: .hourAndMinute)
+                    DatePicker("To", selection: time(quiet.to), displayedComponents: .hourAndMinute)
+                    Text("Alerts are still listed under the bell.")
+                        .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+                }
+            }
+            .listRowBackground(Theme.Colors.card)
             Section("Other alerts") {
                 Toggle("New and expiring free resets", isOn: $store.alerts.freeResets)
                 Toggle("On course to hit a limit within 2 hours", isOn: $store.alerts.pace)
@@ -46,6 +56,24 @@ struct AlertsTab: View {
                 }
             }
         }
+    }
+}
+
+extension AlertsTab {
+    /// Quiet hours are absent in older settings; editing creates them.
+    private var quiet: Binding<QuietHours> {
+        Binding(get: { store.alerts.quiet ?? QuietHours() }, set: { store.alerts.quiet = $0 })
+    }
+
+    /// A time picker works with dates; we keep minutes after midnight.
+    private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+        let midnight = Calendar.current.startOfDay(for: .now)
+        return Binding(
+            get: { Calendar.current.date(byAdding: .minute, value: minutes.wrappedValue, to: midnight) ?? midnight },
+            set: {
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
+                minutes.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            })
     }
 }
 

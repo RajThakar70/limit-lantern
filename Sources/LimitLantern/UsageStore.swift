@@ -118,7 +118,7 @@ final class UsageStore {
             snapshots[id] = snapshot
             errors[id] = nil
             failures[id] = 0
-            nextDue[id] = .now + Polling.interval(after: snapshot, now: .now)
+            nextDue[id] = .now + Polling.interval(after: snapshot, now: .now, saving: Power.isSaving)
             history.record(id, snapshot)
             forecasts[id] = forecast(id, snapshot)
             record(notifier.update(id, snapshot: snapshot, forecasts: forecasts[id] ?? [:],
