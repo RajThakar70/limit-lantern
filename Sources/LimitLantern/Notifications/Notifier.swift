@@ -42,7 +42,7 @@ final class Notifier {
     func isExpired(_ id: ProviderID) -> Bool { state.expired?.contains(id.rawValue) == true }
 
     /// A real alert: on this Mac, and on the phone if that is switched on.
-    private static func deliver(_ notice: Notice) {
+    static func deliver(_ notice: Notice) {
         send(notice)
         let push = PhonePush.load()
         guard push.isOn else { return }

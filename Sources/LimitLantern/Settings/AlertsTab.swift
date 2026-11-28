@@ -42,6 +42,8 @@ struct AlertsTab: View {
                 Toggle("New and expiring free resets", isOn: $store.alerts.freeResets)
                 Toggle("On course to hit a limit within 2 hours", isOn: $store.alerts.pace)
                 Toggle("Sign-in expired", isOn: $store.alerts.signIn)
+                Toggle("Weekly summary, Mondays at 9:00", isOn: Binding(
+                    get: { store.alerts.weekly != false }, set: { store.alerts.weekly = $0 }))
             }
             .listRowBackground(Theme.Colors.card)
         }
