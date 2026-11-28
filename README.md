@@ -18,6 +18,8 @@ and which free resets you are holding, and warns you before you hit a wall.
 - Dashboard with history, projections, activity, sessions, and usage by product or model
 - Alerts from your own rules, on the Mac and optionally on your phone and watch through
   [ntfy](https://ntfy.sh)
+- Weekly summary, quiet hours, and fewer checks on battery
+- Optional token counts per model from Claude Code and Codex logs on this Mac
 - Two dark themes
 
 | Provider | Usage | Free resets | Tested on |
@@ -62,6 +64,8 @@ test". Keep the topic private.
 ## Privacy and security
 
 - Everything stays on your Mac. No analytics, no server of ours.
+- Token counts are off by default. If on, it reads only time, model and counts from the local logs,
+  never message text.
 - It only reads from providers. It never redeems a reset or changes your account.
 - You sign in on the provider's page, shown with its address. The app never sees your password.
 - Sign-in cookies are stored by WebKit in a file under `~/Library/HTTPStorages/` that other programs
