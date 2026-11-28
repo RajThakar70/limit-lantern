@@ -7,6 +7,10 @@ and which free resets you are holding, and warns you before you hit a wall.
 > a public usage API: the app reads the same private endpoints their websites use, so it can break at
 > any time, and their terms may restrict automated access. Use it at your own risk.
 
+<img src="screenshots/popover.png" alt="The menu bar popover, with made-up data" width="320">
+
+![The Dashboard, with made-up data](screenshots/dashboard.png)
+
 ## Features
 
 - Usage percentages, reset countdowns and free resets for **Claude**, **Codex** and **Cursor**
@@ -72,6 +76,8 @@ security problem, use GitHub's private vulnerability reporting on this repositor
 ```bash
 ./scripts/test.sh
 ```
+
+The pictures above are drawn from made-up data by `./scripts/screenshots.sh`.
 
 How the code is laid out: [knowledge/architecture.md](knowledge/architecture.md). All project notes:
 [knowledge/](knowledge/INDEX.md).
