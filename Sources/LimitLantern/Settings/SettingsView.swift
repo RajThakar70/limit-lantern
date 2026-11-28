@@ -7,7 +7,7 @@ struct SettingsView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            DisplayTab()
+            DisplayTab(store: store)
                 .tabItem { Label("Display", systemImage: "menubar.rectangle") }.tag("display")
             ThemeTab()
                 .tabItem { Label("Theme", systemImage: "paintpalette") }.tag("theme")

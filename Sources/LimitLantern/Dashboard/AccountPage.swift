@@ -12,6 +12,7 @@ struct AccountPage: View {
     let openSettings: () -> Void
     let openNotifications: () -> Void
     var week: WeekSummary? = nil
+    var tokens: [TokenRecord] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
@@ -22,6 +23,7 @@ struct AccountPage: View {
                 charts(snapshot)
                 activity(snapshot)
                 if let week { thisWeek(week) }
+                if !tokens.isEmpty { TokenUsageChart(records: tokens).card(padding: Theme.Spacing.xl) }
             } else {
                 signedOut
                 if !samples.isEmpty {

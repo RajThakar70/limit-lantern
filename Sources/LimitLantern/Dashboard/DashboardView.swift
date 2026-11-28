@@ -21,7 +21,7 @@ struct DashboardView: View {
                 NSApp.activate()
             },
             clearLog: store.clearLog, hasUnread: store.hasUnread, markSeen: store.markSeen,
-            weeks: weeks)
+            weeks: weeks, tokens: store.tokens)
             .themed()
     }
 }
@@ -49,6 +49,7 @@ struct DashboardContent: View {
     var hasUnread = false
     var markSeen: () -> Void = {}
     var weeks: [ProviderID: WeekSummary] = [:]
+    var tokens: [ProviderID: [TokenRecord]] = [:]
     @AppStorage("dashboardAccount") private var selected = ProviderID.claude.rawValue
 
     var body: some View {
@@ -70,7 +71,7 @@ struct DashboardContent: View {
                                     shares: shares.filter { $0.provider == id.rawValue },
                                     openSettings: openSettings,
                                     openNotifications: { selected = Self.notificationsTab },
-                                    week: weeks[id])
+                                    week: weeks[id], tokens: tokens[id] ?? [])
                     }
                 }
                 .padding(Theme.Spacing.xl)

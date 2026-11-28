@@ -313,3 +313,66 @@ struct ModelUse: View {
         }
     }
 }
+
+/// Tokens per day and model, from logs on this Mac.
+struct TokenUsageChart: View {
+    let records: [TokenRecord]
+    @State private var hovered: Date?
+
+    private struct Bar: Identifiable {
+        let day: Date, model: String, tokens: Int
+        var id: String { "\(model)/\(day.timeIntervalSince1970)" }
+    }
+
+    var body: some View {
+        let calendar = Calendar.current
+        let bars = Dictionary(grouping: records) { "\(calendar.startOfDay(for: $0.time).timeIntervalSince1970)|\($0.model)" }
+            .values.map { group in
+                Bar(day: calendar.startOfDay(for: group[0].time), model: group[0].model,
+                    tokens: group.reduce(0) { $0 + $1.input + $1.output })
+            }
+        let models = Array(Set(records.map(\.model))).sorted()
+        let colors = models.indices.map(Theme.Colors.series)
+
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            Text("Tokens on this Mac").font(Theme.Fonts.title)
+            Text("Last 30 days: \(total(\.input)) in, \(total(\.output)) out, \(total(\.cached)) from cache")
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            Chart {
+                ForEach(bars) { bar in
+                    BarMark(x: .value("Day", bar.day, unit: .day), y: .value("Tokens", bar.tokens))
+                        .foregroundStyle(by: .value("Model", bar.model))
+                }
+                if let day = hovered.map(calendar.startOfDay(for:)) {
+                    let shown = bars.filter { $0.day == day }.sorted { $0.model < $1.model }
+                    if !shown.isEmpty {
+                        hairLine(at: day.addingTimeInterval(43_200)) {
+                            ChartTooltip(title: shortDay(day), rows: shown.map { bar in
+                                (Theme.Colors.series(models.firstIndex(of: bar.model) ?? 0),
+                                 "\(bar.model) \(compact(bar.tokens))")
+                            })
+                        }
+                    }
+                }
+            }
+            .chartForegroundStyleScale(domain: models, range: colors)
+            .chartXScale(domain: Date.now.addingTimeInterval(-30 * 86_400)...Date.now.addingTimeInterval(86_400))
+            .chartYAxis {
+                AxisMarks {
+                    AxisGridLine().foregroundStyle(Theme.Colors.line)
+                    AxisValueLabel(format: IntegerFormatStyle<Int>().notation(.compactName))
+                }
+            }
+            .chartHover($hovered)
+            .frame(height: 160)
+            Text("Input and output, not cache. Only sessions run on this Mac.")
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+        }
+    }
+
+    private func total(_ count: KeyPath<TokenRecord, Int>) -> String {
+        compact(records.reduce(0) { $0 + $1[keyPath: count] })
+    }
+
+    private func compact(_ value: Int) -> String { value.formatted(.number.notation(.compactName)) }
+}
