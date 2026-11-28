@@ -29,7 +29,8 @@ macOS 15 or later. To build: Apple's Command Line Tools (`xcode-select --install
 ## Build and run
 
 ```bash
-git clone <this repository>
+git clone https://github.com/RajThakar70/limit-lantern.git
+cd limit-lantern
 ```
 
 ```bash
