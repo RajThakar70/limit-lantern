@@ -10,10 +10,12 @@ extension View {
 
     /// Applied at the root of every window: dark, themed, no focus rings.
     /// The `id` redraws everything when the scheme changes.
-    func themed() -> some View { modifier(Themed()) }
+    func themed(opaqueToolbar: Bool = false) -> some View { modifier(Themed(opaqueToolbar: opaqueToolbar)) }
 }
 
 private struct Themed: ViewModifier {
+    /// For windows whose content scrolls under a toolbar (Settings' tabs).
+    let opaqueToolbar: Bool
     @AppStorage(Theme.schemeKey) private var scheme = Theme.Scheme.warm.rawValue
 
     func body(content: Content) -> some View {
@@ -24,7 +26,8 @@ private struct Themed: ViewModifier {
             .background(Theme.Colors.surface)
             // The window itself, title bar included, in the theme's color, focused or not.
             .containerBackground(Theme.Colors.surface, for: .window)
-            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+            .toolbarBackground(Theme.Colors.surface, for: .windowToolbar)
+            .toolbarBackgroundVisibility(opaqueToolbar ? .visible : .hidden, for: .windowToolbar)
             .preferredColorScheme(.dark)
             .focusEffectDisabled()
     }
