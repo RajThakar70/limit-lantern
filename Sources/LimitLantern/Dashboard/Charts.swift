@@ -13,7 +13,7 @@ enum ChartRange: String, CaseIterable, Identifiable {
     }
 }
 
-/// All limits together: history and a dashed projection.
+/// All limits together as "% left": history and a dashed projection. Points stay "used".
 struct LimitsChart: View {
     let id: ProviderID
     let windows: [UsageWindow]
@@ -65,7 +65,7 @@ struct LimitsChart: View {
             } else {
                 Chart {
                     ForEach(points) { point in
-                        LineMark(x: .value("Time", point.time), y: .value("Used", point.used),
+                        LineMark(x: .value("Time", point.time), y: .value("Left", 1 - point.used),
                                  series: .value("Series", "\(point.series)\(point.projected)"))
                             .foregroundStyle(by: .value("Limit", point.series))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: point.projected ? [5, 4] : []))
@@ -81,9 +81,9 @@ struct LimitsChart: View {
                 .chartXScale(domain: start...max(end, now.addingTimeInterval(60)))
                 .chartYScale(domain: 0...1)
                 .chartYAxis {
-                    AxisMarks(values: [0, 0.5, 1]) {
+                    AxisMarks(values: [0, 0.5, 1]) { value in
                         AxisGridLine().foregroundStyle(Theme.Colors.line)
-                        AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent())
+                        AxisValueLabel("\(Int((value.as(Double.self) ?? 0) * 100))% left")
                     }
                 }
                 .chartLegend(.hidden)
@@ -109,7 +109,7 @@ struct LimitsChart: View {
                 note = " projected"
             }
             return value.map {
-                (colors[index], "\(names[index]) \($0.formatted(.percent.precision(.fractionLength(0))))\(note)")
+                (colors[index], "\(names[index]) \((1 - $0).formatted(.percent.precision(.fractionLength(0)))) left\(note)")
             }
         }
     }

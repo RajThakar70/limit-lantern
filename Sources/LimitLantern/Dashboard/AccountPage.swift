@@ -118,11 +118,12 @@ struct AccountPage: View {
     }
 
     private func limits(_ snapshot: UsageSnapshot) -> some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.l) {
+        VStack(spacing: Theme.Spacing.l) {
             ForEach(snapshot.windows, id: \.name) { window in
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    LimitColumn(provider: id, window: window, trend: trends[window.name] ?? .flat,
-                                willFill: forecasts[window.name]?.fullAt != nil, now: .now)
+                    LimitRow(provider: id, window: window, trend: trends[window.name] ?? .flat,
+                             willFill: forecasts[window.name]?.fullAt != nil,
+                             freeResets: snapshot.freeResets.count, now: .now, compact: false)
                     if let forecast = forecasts[window.name] {
                         Text(forecast.rate(window.name) + (forecast.warning.map { " · \($0)" } ?? ""))
                             .font(Theme.Fonts.caption)
@@ -132,7 +133,6 @@ struct AccountPage: View {
                 .card()
             }
         }
-        .fixedSize(horizontal: false, vertical: true)     // equal heights
     }
 
     private func activity(_ snapshot: UsageSnapshot) -> some View {
