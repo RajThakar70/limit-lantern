@@ -117,12 +117,16 @@ struct PopoverContent: View {
                 }
             }
             if let snapshot {
-                VStack(spacing: Theme.Spacing.m) {
-                    ForEach(snapshot.windows, id: \.name) { window in
-                        LimitRow(provider: id, window: window,
-                                 trend: trends[id]?[window.name] ?? .flat,
-                                 willFill: forecasts[id]?[window.name]?.fullAt != nil,
-                                 freeResets: snapshot.freeResets.count, now: now, compact: true)
+                // Two limits per line: Antigravity's four make two lines, one per model group.
+                Grid(alignment: .topLeading, horizontalSpacing: Theme.Spacing.l, verticalSpacing: Theme.Spacing.l) {
+                    ForEach(Array(stride(from: 0, to: snapshot.windows.count, by: 2)), id: \.self) { start in
+                        GridRow {
+                            ForEach(snapshot.windows[start..<min(start + 2, snapshot.windows.count)], id: \.name) { window in
+                                LimitColumn(provider: id, window: window,
+                                            trend: trends[id]?[window.name] ?? .flat,
+                                            willFill: forecasts[id]?[window.name]?.fullAt != nil, now: now)
+                            }
+                        }
                     }
                 }
                 notes(id, snapshot)

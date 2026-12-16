@@ -132,26 +132,10 @@ struct LimitRow: View {
     let willFill: Bool
     let freeResets: Int
     let now: Date
-    let compact: Bool
 
     var body: some View {
         let left = window.usedFraction.map { 1 - min(max($0, 0), 1) }
-        // The popover is narrow: label above, so the bar gets the full width.
-        if compact {
-            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
-                    Spacer()
-                    Text(left.map { "\($0.formatted(.percent.precision(.fractionLength(0)))) left" } ?? "–")
-                        .font(Theme.Fonts.title).monospacedDigit()
-                    TrendMark(trend: trend, willFill: willFill)
-                }
-                bar(left ?? 0)
-            }
-            .accessibilityElement(children: .combine)
-        } else {
-            wide(left)
-        }
+        wide(left)
     }
 
     private func wide(_ left: Double?) -> some View {
@@ -167,14 +151,14 @@ struct LimitRow: View {
                 }
             }
             .fixedSize()
-            .frame(minWidth: compact ? 118 : 150, alignment: .leading)   // bars line up
+            .frame(minWidth: 150, alignment: .leading)   // bars line up
             bar(left ?? 0)
         }
         .accessibilityElement(children: .combine)
     }
 
     private func bar(_ left: Double) -> some View {
-        let height: CGFloat = compact ? 16 : 28
+        let height: CGFloat = 28
         let color = Theme.Colors.provider(provider)
         return GeometryReader { geometry in
             let width = geometry.size.width
@@ -196,9 +180,9 @@ struct LimitRow: View {
                         .offset(x: min(max(width * pace - 1, 0), width - 2))
                 }
             }
-            .clipShape(.rect(cornerRadius: compact ? 5 : 8))
+            .clipShape(.rect(cornerRadius: 8))
             .accessibilityHidden(true)
-            .overlay(alignment: .trailing) { pill.padding(.trailing, compact ? 2 : 4) }
+            .overlay(alignment: .trailing) { pill.padding(.trailing, 4) }
         }
         .frame(height: height)
     }
@@ -218,9 +202,61 @@ struct LimitRow: View {
             .font(Theme.Fonts.caption)
             .foregroundStyle(Theme.Colors.text)
             .padding(.horizontal, 6)
-            .padding(.vertical, compact ? 0 : 2)
+            .padding(.vertical, 2)
             .background(Theme.Colors.surface.opacity(0.85), in: .capsule)
         }
+    }
+}
+
+/// One limit in the popover: name, big "% left" with trend, thin bar, countdown.
+struct LimitColumn: View {
+    let provider: ProviderID
+    let window: UsageWindow
+    let trend: Trend
+    let willFill: Bool
+    let now: Date
+
+    var body: some View {
+        let left = window.usedFraction.map { 1 - min(max($0, 0), 1) }
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(left?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
+                    .font(Theme.Fonts.percent).monospacedDigit()
+                    .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
+                if left != nil { Text("left").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim) }
+                TrendMark(trend: trend, willFill: willFill)
+            }
+            UsageBar(fraction: left ?? 0, provider: provider, height: 8)
+            if let resetsAt = window.resetsAt {
+                Text("Resets in \(countdownText(to: resetsAt, now: now))")
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct UsageBar: View {
+    let fraction: Double
+    let provider: ProviderID
+    let height: CGFloat
+
+    var body: some View {
+        let color = Theme.Colors.provider(provider)
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(color.opacity(0.2))
+                if fraction > 0 {
+                    // At least a dot, so a tiny amount is still visible.
+                    Capsule().fill(color)
+                        .frame(width: max(height, geometry.size.width * min(fraction, 1)))
+                        .shadow(color: Theme.glow(color), radius: 4)
+                }
+            }
+        }
+        .frame(height: height)
     }
 }
 
