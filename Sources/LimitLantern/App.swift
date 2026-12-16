@@ -77,9 +77,9 @@ struct MenuBarLabel: View {
             if let id, usage[id] != nil || store.expired.contains(id) {
                 Image(nsImage: MenuBarIcon.image(
                     icon: ProviderIcon.image(id),
-                    bars: store.snapshots[id]?.windows.compactMap(\.usedFraction) ?? [],
-                    // "!" means the sign-in expired.
-                    text: usage[id]?.formatted(.percent.precision(.fractionLength(0))) ?? "!"))
+                    bars: store.snapshots[id]?.windows.compactMap { $0.usedFraction.map { 1 - $0 } } ?? [],
+                    // "!" means the sign-in expired. Shows the fullest limit as what's left.
+                    text: usage[id].map { "\((1 - $0).formatted(.percent.precision(.fractionLength(0)))) left" } ?? "!"))
             } else {
                 Image(systemName: "gauge.with.dots.needle.50percent")
             }

@@ -117,11 +117,12 @@ struct PopoverContent: View {
                 }
             }
             if let snapshot {
-                HStack(alignment: .top, spacing: Theme.Spacing.l) {
+                VStack(spacing: Theme.Spacing.m) {
                     ForEach(snapshot.windows, id: \.name) { window in
-                        LimitColumn(provider: id, window: window,
-                                    trend: trends[id]?[window.name] ?? .flat,
-                                    willFill: forecasts[id]?[window.name]?.fullAt != nil, now: now)
+                        LimitRow(provider: id, window: window,
+                                 trend: trends[id]?[window.name] ?? .flat,
+                                 willFill: forecasts[id]?[window.name]?.fullAt != nil,
+                                 freeResets: snapshot.freeResets.count, now: now, compact: true)
                     }
                 }
                 notes(id, snapshot)

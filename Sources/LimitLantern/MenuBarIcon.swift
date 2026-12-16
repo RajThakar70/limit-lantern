@@ -1,6 +1,6 @@
 import AppKit
 
-/// One account in the menu bar: "[icon] [bars] 10%". Drawn here because the menu bar
+/// One account in the menu bar: "[icon] [bars] 90% left", bars filled by what's left. Drawn here because the menu bar
 /// shows only one image.
 @MainActor
 enum MenuBarIcon {
@@ -47,7 +47,7 @@ enum MenuBarIcon {
             (text as NSString).draw(at: NSPoint(x: x, y: (height - size.height) / 2), withAttributes: attributes)
             return true
         }
-        image.accessibilityDescription = "Usage \(text)"
+        image.accessibilityDescription = "Limits: \(text)"
         return image
     }
 }

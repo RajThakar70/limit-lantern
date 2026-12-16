@@ -57,14 +57,14 @@ enum Rules {
                     if percent >= max(1, rule.onlyIfUsed) { fired.insert(ruleKey) }
                     else if fired.remove(ruleKey) != nil {
                         notices.append(Notice(id: ruleKey, title: "\(label) has reset",
-                                              body: "Now at \(percent)%.", kind: .reset))
+                                              body: "You have \(100 - percent)% left.", kind: .reset))
                     }
                 }
             }
 
             // Several thresholds crossed at once: say only the highest.
             if let top = crossed.max() {
-                var body = "You're at \(percent)%."
+                var body = "You have \(100 - percent)% left."
                 if percent >= 90, !snapshot.freeResets.isEmpty {
                     let count = snapshot.freeResets.count
                     body += " You have \(count) free reset\(count == 1 ? "" : "s")"
@@ -73,7 +73,7 @@ enum Rules {
                     }
                     body += "."
                 }
-                notices.append(Notice(id: "\(key)/level", title: "\(label) passed \(top)%", body: body))
+                notices.append(Notice(id: "\(key)/level", title: "\(label): \(100 - top)% left", body: body))
             }
 
             // Once per cycle: at least half used and on course to be full within 2 hours.
