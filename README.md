@@ -39,6 +39,7 @@ To check the DMG, download the matching `.dmg.sha256` alongside it and run
 ### Homebrew
 
 ```bash
+brew trust --cask rajthakar70/tap/limit-lantern   # Homebrew 7+ asks you to trust third-party taps once
 brew install --cask rajthakar70/tap/limit-lantern
 ```
 
