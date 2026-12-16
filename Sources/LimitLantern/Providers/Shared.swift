@@ -2,11 +2,13 @@ import Foundation
 import os
 
 enum ProviderError: LocalizedError, Equatable {
+    case cliMissing
     case signedOut
     case http(Int)
 
     var errorDescription: String? {
         switch self {
+        case .cliMissing: "Install the Antigravity CLI (agy) and sign in."
         case .signedOut: "Not signed in. Sign in from Settings."
         case .http(let code): "Request failed (HTTP \(code))"
         }
