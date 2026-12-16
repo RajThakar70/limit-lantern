@@ -22,6 +22,10 @@ func readmeScreenshots() throws {
     claude.breakdown = [Share(name: "Claude Code", percent: 68), Share(name: "Chat", percent: 27),
                         Share(name: "Other", percent: 5)]
     let codex = snapshot("Plus", 0.18, 0.93, reset: "Full reset (Weekly + 5 hr)")
+    let antigravity = UsageSnapshot(fetchedAt: now, plan: nil, windows: [
+        window("Gemini · 5-hour", 0.1, 11_000), window("Gemini · Weekly", 0.07, 490_000),
+        window("Claude & GPT · 5-hour", 0.32, 9_000), window("Claude & GPT · Weekly", 0.5, 500_000)],
+        freeResets: [], credits: nil)
 
     var samples: [Sample] = []
     for step in 0..<48 {
@@ -45,8 +49,8 @@ func readmeScreenshots() throws {
             .write(to: folder.appending(path: "\(name).png"))
     }
 
-    let popover = PopoverContent(snapshots: [.claude: claude, .codex: codex],
-                                 errors: [.cursor: "Not signed in. Sign in from Settings."],
+    let popover = PopoverContent(snapshots: [.claude: claude, .codex: codex, .antigravity: antigravity],
+                                 errors: [:],
                                  forecasts: [.claude: ["5-hour": forecast]],
                                  trends: [.claude: ["5-hour": .up], .codex: ["5-hour": .down]],
                                  isRefreshing: false, refresh: {}, openDashboard: {})
