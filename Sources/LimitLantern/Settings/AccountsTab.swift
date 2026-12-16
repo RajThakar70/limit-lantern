@@ -34,7 +34,7 @@ struct AccountsTab: View {
                 ForEach(ProviderID.allCases) { row($0) }
             }
             .listRowBackground(Theme.Colors.card)
-            Text("You sign in on each provider's own page. Limit Lantern never sees your password.")
+            Text("Sign in on the provider’s page or through agy. Limit Lantern never sees your password.")
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
         }
         .formStyle(.grouped)
@@ -44,6 +44,10 @@ struct AccountsTab: View {
     }
 
     private func status(_ id: ProviderID) -> AccountStatus {
+        if id == .antigravity {
+            guard let error = store.errors[id] else { return .signedIn }
+            return .problem(error == ProviderError.signedOut.errorDescription ? "Run agy once to sign in." : error)
+        }
         // While asking again, don't repeat an old verdict.
         if store.expired.contains(id) { return store.isRefreshing ? .checking : .expired }
         if let error = store.errors[id] {
@@ -66,16 +70,19 @@ struct AccountsTab: View {
                 if let email = store.snapshots[id]?.email {
                     Text(email).font(Theme.Fonts.caption).textSelection(.enabled)
                 }
-                Text(status.text).font(Theme.Fonts.caption).foregroundStyle(status.color)
+                Text(id == .antigravity && status == .signedIn ? "Uses your agy sign-in" : status.text)
+                    .font(Theme.Fonts.caption).foregroundStyle(status.color)
             }
             Spacer()
-            // A network problem doesn't mean signed out, so offer sign out there too.
-            if store.snapshots[id] != nil {
-                Button("Sign out") { Task { await store.signOut(id) } }
-            } else {
-                Button(status == .expired ? "Sign in again" : "Sign in") {
-                    openWindow(id: LoginWindow.sceneID, value: id)
-                    NSApp.activate()
+            if id != .antigravity {
+                // A network problem doesn't mean signed out, so offer sign out there too.
+                if store.snapshots[id] != nil {
+                    Button("Sign out") { Task { await store.signOut(id) } }
+                } else {
+                    Button(status == .expired ? "Sign in again" : "Sign in") {
+                        openWindow(id: LoginWindow.sceneID, value: id)
+                        NSApp.activate()
+                    }
                 }
             }
         }

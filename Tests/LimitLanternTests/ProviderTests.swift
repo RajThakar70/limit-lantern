@@ -100,3 +100,16 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
     #expect(snapshot.windows.first?.name == "Other · 5-hour")
     #expect(snapshot.windows.first?.usedFraction == nil)
 }
+
+@Test func agyIsFoundOnTheFixedPaths() throws {
+    let files = FileManager.default
+    let dir = files.temporaryDirectory.appending(path: UUID().uuidString)
+    try files.createDirectory(at: dir, withIntermediateDirectories: false)
+    defer { try? files.removeItem(at: dir) }
+    let agy = dir.appending(path: "agy")
+    try Data().write(to: agy)
+    #expect(AntigravityProvider.findAgy(in: [dir]) == nil)
+    try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: agy.path)
+    #expect(AntigravityProvider.findAgy(in: [dir]) == agy)
+    #expect(AntigravityProvider.findAgy(in: []) == nil)
+}
