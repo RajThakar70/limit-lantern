@@ -3,7 +3,9 @@
 
 **(owner)** = needs you. Finished work is in `git log`.
 
-## Check (built, not yet tried by the owner)
+## 2026-11-28
+
+### Check (built, not yet tried by the owner)
 - [ ] Weekly summary card and Monday notification; quiet hours during a real alert; token chart
 - [ ] Sign out and back in after the security change; the sign-in window shows the address
 - [ ] Real alerts arrive during normal use
@@ -15,11 +17,11 @@
 - [ ] Rearranged Dashboard; free reset details under the bell; Codex model chart
 - [ ] Sample alerts all appear
 
-## Next
+### Next
 - [ ] Watch for a false "Sign-in expired"; the cause was never reproduced
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
-## Public release (open source, direct download)
+### Public release (open source, direct download)
 - [ ] **(owner)** Review the private repo and its public notes, then make it public
 - [ ] **(owner)** Decide the release bundle ID (never changes after first release)
 - [ ] **(owner)** Decide whether to publish AGENTS.md, CLAUDE.md and .claude/
@@ -35,11 +37,11 @@
 - [ ] Remote kill switch per provider
 - [ ] Paid signing and notarization: not now
 
-## Next version
+### Next version
 - Launch at login
 - Multiple accounts per provider (deferred: no second account to test)
 
-## Later
+### Later
 - iOS app (see product.md). ntfy phone alerts are built
 - Cursor money values and paid plans (needs a paid account)
 - More providers, widgets (needs Xcode), paid features
