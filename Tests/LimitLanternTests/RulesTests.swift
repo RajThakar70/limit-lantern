@@ -21,9 +21,9 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
 @Test func thresholdsFireOnceThenReportTheReset() {
     var state = NotifyState()
     #expect(titles(snapshot(0.5), &state) == [])
-    #expect(titles(snapshot(0.82), &state) == ["Claude Weekly passed 80%"])
+    #expect(titles(snapshot(0.82), &state) == ["Claude Weekly: 20% left"])
     #expect(titles(snapshot(0.85), &state) == [])
-    #expect(titles(snapshot(0.93), &state) == ["Claude Weekly passed 90%"])
+    #expect(titles(snapshot(0.93), &state) == ["Claude Weekly: 10% left"])
     #expect(titles(snapshot(0), &state) == ["Claude Weekly has reset"])
     #expect(titles(snapshot(0), &state) == [])
 }
@@ -32,6 +32,7 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
     var state = NotifyState()
     let reset = FreeReset(kind: "full", expiresAt: now + 30 * 86_400)
     let body = Rules.notices(.claude, snapshot(0.92, resets: [reset]), settings: standard, state: &state, now: now).first?.body
+    #expect(body?.hasPrefix("You have 8% left.") == true)
     #expect(body?.contains("1 free reset, expires") == true)
 }
 
@@ -53,7 +54,7 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
     // The snapshot is Claude's weekly limit: none of the three applies.
     #expect(titles(snapshot(0.9), &state, settings) == [])
     settings.rules.append(AlertRule(provider: .claude, limit: .weekly, percent: 60))
-    #expect(titles(snapshot(0.9), &state, settings) == ["Claude Weekly passed 60%"])
+    #expect(titles(snapshot(0.9), &state, settings) == ["Claude Weekly: 40% left"])
 }
 
 @Test func freeResetsNewAndExpiring() {
@@ -87,7 +88,7 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
 
 @Test func samplesCoverEveryKindOfAlert() {
     let titles = SampleAlerts.all(now: now).map(\.title).joined(separator: "|")
-    for kind in ["passed", "filling fast", "resets soon", "has reset", "New free", "expiring", "sign-in expired"] {
+    for kind in ["% left", "filling fast", "resets soon", "has reset", "New free", "expiring", "sign-in expired"] {
         #expect(titles.contains(kind), "missing \(kind)")
     }
 }
@@ -97,4 +98,11 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
     #expect(Polling.interval(after: snapshot(0.85), now: now) == Polling.urgent)
     #expect(Polling.interval(after: snapshot(0.2, resetsIn: 600), now: now) == Polling.urgent)
     #expect([1, 2, 3, 9].map(Polling.backoff) == [300, 600, 1200, 3600])
+}
+
+@Test func alertEditorRoundTrip() {
+    #expect(AlertRule.leftPercent(fromStored: 90) == 10)
+    #expect(AlertRule.stored(fromLeft: 10) == 90)
+    #expect(AlertRule(percent: 90).summary == "When any limit drops below 10% left")
+    #expect(AlertRule(trigger: .hasReset, onlyIfUsed: 80).summary == "When any limit has reset, if 20% or less left")
 }

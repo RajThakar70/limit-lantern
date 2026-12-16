@@ -32,6 +32,9 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
   7 days, else no marker). Fill left of the marker = using faster than evenly.
 - Pill at the bar's right end: `arrow.clockwise` + "3h 11m", and `· ticket N` when free resets are
   banked. Dark `surface` at 0.85.
+- "% left" everywhere it's shown: menu bar text and bars, the limits chart (axis and hover), alert
+  titles ("Claude Weekly: 10% left") and the alert editor. Stored data stays "used"; the editor
+  converts with `AlertRule.leftPercent(fromStored:)` / `stored(fromLeft:)`.
 
 ## Building it (macOS 15)
 - Limits chart: `LineMark`; dashed series for the forecast; dotted `RuleMark` per `crosses` rule;
