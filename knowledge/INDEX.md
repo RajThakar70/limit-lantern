@@ -12,6 +12,7 @@
 |---|---|
 | [architecture.md](architecture.md) | Before changing code: where things are, how to run |
 | [decisions.md](decisions.md) | Before changing behaviour someone chose |
+| [notes/release.md](notes/release.md) | Building, signing, publishing and testing updates |
 | [notes/providers.md](notes/providers.md) | Touching provider requests or parsing |
 | [design/README.md](design/README.md) | UI work: mock-ups (`design/mockups.html`) and how to build them |
 | [product.md](product.md) | Scope, limits, release and legal risk |

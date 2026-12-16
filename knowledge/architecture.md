@@ -1,13 +1,14 @@
 # Architecture
 
 Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/screenshots.sh`. Dev app `./scripts/run.sh` (LimitLantern-dev, ID `dev.llmusagetracker.app`), release `./scripts/dmg.sh`
-(Limit Lantern, ID `dev.limitlantern.app`), tests `./scripts/test.sh`. `scripts/bundle.sh` assembles the .app.
+(Limit Lantern, ID `io.github.rajthakar70.limitlantern`), tests `./scripts/test.sh`. `scripts/bundle.sh` assembles the .app.
 
 `Sources/LimitLantern/`
 
 | File | Does |
 |---|---|
 | `App.swift` | Scenes, Dock click, menu bar label |
+| `Updater.swift` | Sparkle checks and [release packaging](notes/release.md) |
 | `Models.swift` | `ProviderID`, `UsageSnapshot`, `UsageWindow`, `FreeReset` |
 | `Providers/` | Fetch and parse, one file per provider |
 | `Providers/Antigravity.swift` | Locate agy, run its usage command and parse quota windows |
@@ -29,7 +30,7 @@ Stored on the Mac: sign-in cookies (WebKit data store; load it with `dataRecords
 `~/Library/Application Support/<app name>/` (`history.json`, `shares.json`, `notifications.json`, `resets.json`), alert rules and flags
 (UserDefaults). Emails are shown, never saved.
 
-Failed requests are logged (host and status only):
+Failed requests use the running bundle ID (host and status only). For the dev app:
 `log show --predicate 'subsystem == "dev.llmusagetracker.app"' --last 1h`
 
 Without Xcode: no SwiftData macros, no `#Preview`; tests need the flags in `scripts/test.sh`.

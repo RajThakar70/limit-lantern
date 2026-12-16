@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.limitlantern.app</string>
+	<string>io.github.rajthakar70.limitlantern</string>
 	<key>CFBundleName</key>
 	<string>LimitLantern</string>
 	<key>CFBundlePackageType</key>

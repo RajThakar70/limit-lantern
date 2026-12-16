@@ -5,6 +5,8 @@ struct LimitLanternApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var store = UsageStore()
 
+    private let updater = Updater()
+
     init() {
         // Versions up to 0.1.0 cached provider replies on disk; remove what is left.
         URLCache.shared.removeAllCachedResponses()
@@ -16,7 +18,7 @@ struct LimitLanternApp: App {
     var body: some Scene {
         // The item in the top-right menu bar, and the panel it opens.
         MenuBarExtra {
-            PopoverView(store: store)
+            PopoverView(store: store, updater: updater)
         } label: {
             MenuBarLabel(store: store, delegate: delegate)
         }

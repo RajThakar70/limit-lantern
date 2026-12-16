@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PopoverView: View {
     let store: UsageStore
+    let updater: Updater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
@@ -24,6 +25,11 @@ struct PopoverView: View {
                                   openSettings()
                                   NSApp.activate()
                               },
+                              checkForUpdates: updater.isAvailable ? {
+                                  dismiss()
+                                  updater.checkForUpdates()
+                              } : nil,
+                              canCheck: updater.canCheck,
                               hasUnread: store.hasUnread,
                               openNotifications: {
                                   DashboardContent.showNotifications()
@@ -48,6 +54,8 @@ struct PopoverContent: View {
     let refresh: () -> Void
     let openDashboard: () -> Void
     var openSettings: () -> Void = {}
+    var checkForUpdates: (() -> Void)?
+    var canCheck = false
     var hasUnread = false
     var openNotifications: () -> Void = {}
 
@@ -61,10 +69,18 @@ struct PopoverContent: View {
                     ForEach(ProviderID.visible) { card($0, now: context.date) }
                 }
             }
-            Button(action: openDashboard) {
-                Label("Open Dashboard", systemImage: "chart.xyaxis.line")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(.rect)
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+                Button(action: openDashboard) {
+                    Label("Open Dashboard", systemImage: "chart.xyaxis.line")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                if let checkForUpdates {
+                    Button(action: checkForUpdates) {
+                        Label("Check for Updates…", systemImage: "arrow.down.circle")
+                    }
+                    .disabled(!canCheck)
+                }
             }
             .buttonStyle(.plain)
             .font(Theme.Fonts.body)

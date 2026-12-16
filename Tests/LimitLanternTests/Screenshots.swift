@@ -53,7 +53,8 @@ func readmeScreenshots() throws {
                                  errors: [:],
                                  forecasts: [.claude: ["5-hour": forecast]],
                                  trends: [.claude: ["5-hour": .up], .codex: ["5-hour": .down]],
-                                 isRefreshing: false, refresh: {}, openDashboard: {})
+                                 isRefreshing: false, refresh: {}, openDashboard: {},
+                                 checkForUpdates: {}, canCheck: true)
     try save(popover.themed(), "popover", width: Theme.popoverWidth)
 
     UserDefaults.standard.set("claude", forKey: "dashboardAccount")

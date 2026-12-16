@@ -16,7 +16,7 @@ enum ProviderError: LocalizedError, Equatable {
 }
 
 /// Read with: log show --predicate 'subsystem == "dev.llmusagetracker.app"' --last 1h
-let fetchLog = Logger(subsystem: "dev.llmusagetracker.app", category: "fetch")
+let fetchLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "dev.llmusagetracker.app", category: "fetch")
 
 /// One rejection can be a passing hiccup, so only a second one counts as signed out.
 func confirmingSignOut<T: Sendable>(delay: Duration = .seconds(3),

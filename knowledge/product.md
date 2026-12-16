@@ -9,12 +9,7 @@ Inspiration: https://amirhayek.dev/ClaudeUsage/
 - Consumer terms restrict automated access, so a public release needs legal review.
 - Mitigations: read-only, gentle polling, everything local, no telemetry, remote kill switch,
   clear disclosure, remove a provider if asked.
-- Distribution: direct download, not the Mac App Store. Options:
-  - Zip of the current build: free; macOS blocks it until the user chooses "Open Anyway".
-  - Developer ID plus notarization (paid Apple Developer account, about US$99 a year): opens normally.
-    Recommended for anyone but friends. Sparkle for updates; Homebrew cask optional.
-  - Source only: users build it with `scripts/run.sh` (needs Command Line Tools).
-  - The build is currently Apple Silicon only.
+- Distribution: free universal ZIP and DMG, plus a Homebrew cask. See [release notes](notes/release.md).
 
 ## Phone and watch (idea, not decided)
 - Free: the Mac posts alerts to a push service (ntfy: free, open source, self-hostable). The watch

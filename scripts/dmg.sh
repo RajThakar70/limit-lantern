@@ -12,17 +12,34 @@ binaries=()
 for arch in arm64 x86_64; do
     flags=(-c release --triple "$arch-apple-macosx15.0" --scratch-path ".build/release-$arch")
     swift build "${flags[@]}"
-    binaries+=("$(swift build "${flags[@]}" --show-bin-path)/LimitLantern")
+    bin=$(swift build "${flags[@]}" --show-bin-path)
+    binaries+=("$bin/LimitLantern")
 done
 
 mkdir -p build/release
 lipo -create "${binaries[@]}" -output build/release/LimitLantern-universal
-bundle build/release/LimitLantern.app build/release/LimitLantern-universal LimitLantern dev.limitlantern.app
+app="build/release/Limit Lantern.app"
+bundle "$app" build/release/LimitLantern-universal LimitLantern "$bin"
 
-version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+version=${VERSION:-0.0.0}
+build=${BUILD_NUMBER:-$(git rev-list --count HEAD)}
+# TODO before publishing: paste the limit-lantern public key between the quotes.
+default_public_key=""
+key=${SPARKLE_PUBLIC_KEY-$default_public_key}
+plist="$app/Contents/Info.plist"
+plutil -replace CFBundleShortVersionString -string "$version" "$plist"
+plutil -replace CFBundleVersion -string "$build" "$plist"
+plutil -insert SUFeedURL -string https://github.com/RajThakar70/limit-lantern/releases/latest/download/appcast.xml "$plist"
+plutil -insert SUEnableAutomaticChecks -bool YES "$plist"
+if [[ -n "$key" ]]; then
+    plutil -insert SUPublicEDKey -string "$key" "$plist"
+fi
+codesign --force --sign - "$app"
+
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
-cp -R build/release/LimitLantern.app "$staging/"
+cp -R "$app" "$staging/"
 ln -s /Applications "$staging/Applications"
 hdiutil create -volname "Limit Lantern" -srcfolder "$staging" -ov -format UDZO "build/LimitLantern-$version.dmg"
+(cd build && shasum -a 256 "LimitLantern-$version.dmg" > "LimitLantern-$version.dmg.sha256")
 echo "Built build/LimitLantern-$version.dmg"

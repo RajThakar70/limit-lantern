@@ -27,7 +27,7 @@
   products 30. No alert rule lines on charts.
 - The list holds alerts raised since 2026-11-26, plus Dev testing samples.
 - Two builds: LimitLantern-dev (keeps the original bundle ID and its sign-ins) and Limit Lantern for release
-  (`dev.limitlantern.app`), with separate data. DMG is unsigned; the macOS warning is accepted.
+  with separate data. The macOS first-launch warning is accepted.
 - Phone alerts: ntfy, opt-in, https only, random topic; only alert title and text are sent.
 - Title bars always match the body; windows open at their default size each time.
 - The sign-in window closes itself once a usage request succeeds.
@@ -43,6 +43,7 @@
   pitfalls, starter template). Add new macOS pitfalls there.
 - Release follows mac-dev-setup (adopted 2026-12-17): bundle ID `io.github.rajthakar70.limitlantern`
   (replaces `dev.limitlantern.app`; no installs yet); free only, ad-hoc signed, not notarized;
+  no hardened runtime because library validation blocks the ad-hoc Sparkle framework.
   Sparkle 2 feed on GitHub Releases with this app's own EdDSA key; tag `vX.Y.Z` triggers a release
   workflow; cask in `RajThakar70/homebrew-tap`; CONTRIBUTING, SECURITY, issue forms; history scanned for
   secrets. AGENTS.md and CLAUDE.md are published, `.claude/` is ignored (holds local paths).
