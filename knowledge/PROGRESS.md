@@ -5,13 +5,13 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 (Cursor code kept, hidden).
 
 ## Now
-- Antigravity + "% left" bars: two worktree delegates building [the plan](plans/2026-12-16-antigravity-and-bars.md) (Track A provider, Track B display).
+- Antigravity + "% left" bars: built on branch `feat/antigravity-left-bars` ([plan](plans/2026-12-16-antigravity-and-bars.md)); 53 tests pass, live agy fetch works, screenshots updated. Awaiting owner OK to merge.
 - Shipped: themed popover, Dashboard, Settings, alerts (Mac and ntfy), DMG pipeline, weekly summary,
   quiet hours, local token counts. 46 tests pass. Open-source items in [task/TASKS.md](task/TASKS.md).
 
 ## Next step
-When both delegates report: check diff scope, merge A then B into master, run `./scripts/test.sh`
-and screenshots in both themes, ask the owner before merging. Afterwards (owner): sign out and back in once, try the DMG.
+Owner OK → merge `feat/antigravity-left-bars` into master, archive the plan and spec, then run the dev app
+(`./scripts/run.sh`) and check the menu bar text and alert editor by eye (not covered by screenshots). Afterwards (owner): sign out and back in once, try the DMG.
 
 ## Open questions
 - The "expired during refresh" flash was not reproduced; now needs two rejections. Unconfirmed fix.

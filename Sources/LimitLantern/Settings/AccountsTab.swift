@@ -45,7 +45,7 @@ struct AccountsTab: View {
 
     private func status(_ id: ProviderID) -> AccountStatus {
         if id == .antigravity {
-            guard let error = store.errors[id] else { return .signedIn }
+            guard let error = store.errors[id] else { return store.snapshots[id] == nil ? .checking : .signedIn }
             return .problem(error == ProviderError.signedOut.errorDescription ? "Run agy once to sign in." : error)
         }
         // While asking again, don't repeat an old verdict.

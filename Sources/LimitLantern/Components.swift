@@ -136,6 +136,25 @@ struct LimitRow: View {
 
     var body: some View {
         let left = window.usedFraction.map { 1 - min(max($0, 0), 1) }
+        // The popover is narrow: label above, so the bar gets the full width.
+        if compact {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+                    Spacer()
+                    Text(left.map { "\($0.formatted(.percent.precision(.fractionLength(0)))) left" } ?? "–")
+                        .font(Theme.Fonts.title).monospacedDigit()
+                    TrendMark(trend: trend, willFill: willFill)
+                }
+                bar(left ?? 0)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            wide(left)
+        }
+    }
+
+    private func wide(_ left: Double?) -> some View {
         HStack(spacing: Theme.Spacing.l) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
