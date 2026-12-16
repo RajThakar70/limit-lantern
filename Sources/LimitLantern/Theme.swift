@@ -19,7 +19,7 @@ enum Theme {
     struct Palette {
         let surface, text, dim, line, card, raised: Color
         let accent, ok, warning, critical: Color
-        let claude, codex, cursor: Color
+        let claude, codex, cursor, antigravity: Color
         let series: [Color]                 // products and models
         let button: Color                   // primary buttons and switches
 
@@ -27,13 +27,15 @@ enum Theme {
             surface: hex(0x1E1815), text: hex(0xF5EBDF), dim: hex(0xB3A193), line: hex(0xF5EBDF, 0.12),
             card: hex(0x2B231E), raised: hex(0x4A3D34), accent: hex(0xC585E0), ok: hex(0x9DC08B),
             warning: hex(0xF2C14E), critical: hex(0xF0605D), claude: hex(0xE8875F), codex: hex(0x9DC08B),
-            cursor: hex(0x8FB8DE), series: [hex(0xE8875F), hex(0x5FA8E8), hex(0xC9B458)], button: hex(0x8F5A41))
+            cursor: hex(0x8FB8DE), antigravity: hex(0x7B8CDE),
+            series: [hex(0xE8875F), hex(0x5FA8E8), hex(0xC9B458)], button: hex(0x8F5A41))
 
         static let neon = Palette(
             surface: hex(0x0F0D1C), text: hex(0xF4F1FF), dim: hex(0x9D97C4), line: hex(0xB967FF, 0.28),
             card: hex(0x19162E), raised: hex(0x2B2550), accent: hex(0xC77DFF), ok: hex(0x39FF9D),
             warning: hex(0xFFF23D), critical: hex(0xFF3864), claude: hex(0xFF8A3D), codex: hex(0x39FF9D),
-            cursor: hex(0x00E5FF), series: [hex(0xFF2BD6), hex(0x00E5FF), hex(0xC77DFF)], button: hex(0x5A3D99))
+            cursor: hex(0x00E5FF), antigravity: hex(0x6B7BFF),
+            series: [hex(0xFF2BD6), hex(0x00E5FF), hex(0xC77DFF)], button: hex(0x5A3D99))
 
         private static func hex(_ value: Int, _ opacity: Double = 1) -> Color {
             Color(.sRGB, red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
@@ -61,6 +63,7 @@ enum Theme {
             case .claude: p.claude
             case .codex: p.codex
             case .cursor: p.cursor
+            case .antigravity: p.antigravity
             }
         }
 
@@ -84,6 +87,7 @@ enum Theme {
         case .claude: "com.anthropic.claudefordesktop"
         case .codex: "com.openai.codex"
         case .cursor: "com.todesktop.230313mzl4w4u92"
+        case .antigravity: "com.google.antigravity"
         }
     }
 
@@ -93,6 +97,7 @@ enum Theme {
         case .claude: "sparkle"
         case .codex: "terminal"
         case .cursor: "cursorarrow"
+        case .antigravity: "arrow.up.forward"
         }
     }
 
