@@ -1,6 +1,6 @@
 import Foundation
 
-/// A user-editable rule such as "When Weekly drops below 10% left". Stored as used; shown as left.
+/// A user-editable rule such as "When Weekly crosses above 90%".
 struct AlertRule: Codable, Identifiable, Equatable {
     enum Limit: String, Codable, CaseIterable, Identifiable {
         case any, session, weekly, monthly
@@ -28,7 +28,7 @@ struct AlertRule: Codable, Identifiable, Equatable {
         var id: Self { self }
         var name: String {
             switch self {
-            case .crosses: "drops below"
+            case .crosses: "crosses above"
             case .resetsSoon: "is about to reset"
             case .hasReset: "has reset"
             }
@@ -47,17 +47,13 @@ struct AlertRule: Codable, Identifiable, Equatable {
     var summary: String {
         let who = provider.map { "\($0.name) " } ?? ""
         let what = who + limit.name
-        let condition = onlyIfUsed > 0 ? ", if \(Self.leftPercent(fromStored: onlyIfUsed))% or less left" : ""
+        let condition = onlyIfUsed > 0 ? ", if at least \(onlyIfUsed)% used" : ""
         return switch trigger {
-        case .crosses: "When \(what) drops below \(Self.leftPercent(fromStored: percent))% left"
+        case .crosses: "When \(what) crosses above \(percent)%"
         case .resetsSoon: "\(minutes) min before \(what) resets\(condition)"
         case .hasReset: "When \(what) has reset\(condition)"
         }
     }
-
-    /// The editor shows "% left"; rules keep storing "% used".
-    static func leftPercent(fromStored used: Int) -> Int { 100 - used }
-    static func stored(fromLeft left: Int) -> Int { 100 - left }
 }
 
 /// Times of day with no notifications, in minutes after midnight.

@@ -15,8 +15,8 @@
 - Provider icons come from the installed provider apps; none are bundled.
 - A sign-in counts as expired only after two rejected tries, 3 s apart.
 - No focus rings anywhere. Cost: keyboard users can't see where focus is; revisit before release.
-- Trend marks follow the "left" shown (▼ = left falling, usage rising) and are neutral; only ▼ turns
-  warning color when the limit would fill before resetting. Stored trends stay as usage.
+- Percentages show what's used, everywhere (owner tried "% left" on 2026-12-16 and went back).
+- Trend marks are neutral; only ▲ turns warning color when the limit would fill before resetting.
 - Popover cards are all open (no expand/collapse) and keep the side-by-side limit columns (owner
   preferred them to full-width rows, 2026-12-16). Menu bar stays monochrome.
 - Sign-in stays inside the app (the default browser can't hand its session back).
