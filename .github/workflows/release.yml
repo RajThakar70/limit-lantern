@@ -1,0 +1,92 @@
+name: release
+
+# Push a tag vX.Y.Z on master to build, sign and publish Limit Lantern.
+# Secrets: SPARKLE_ED_PRIVATE_KEY (Sparkle update signing), TAP_TOKEN (push to RajThakar70/homebrew-tap).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+# One release at a time, so two tags pushed together can't race for "latest".
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.deleted == false
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      APP: build/release/Limit Lantern.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # build number, release notes
+
+      - name: Tag is vX.Y.Z on master
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag $TAG is not vX.Y.Z"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master || { echo "::error::$TAG is not on master"; exit 1; }
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+          echo "ZIP=LimitLantern-${TAG#v}.zip" >> "$GITHUB_ENV"
+
+      - name: Test release helpers
+        run: |
+          # macOS ships LibreSSL without Ed25519 support.
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          PATH="$(brew --prefix openssl@3)/bin:$PATH" Tests/release-helpers.sh
+
+      - name: Test and build the universal app, DMG and ZIP
+        run: |
+          ./scripts/dmg.sh
+          Tests/release-bundle.sh
+          ditto -c -k --keepParent "$APP" "$ZIP"
+          echo "BUILD=$(plutil -extract CFBundleVersion raw "$APP/Contents/Info.plist")" >> "$GITHUB_ENV"
+
+      - name: Sign update and write feed and notes
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          [[ -n "$SPARKLE_ED_PRIVATE_KEY" ]] || { echo "::error::SPARKLE_ED_PRIVATE_KEY secret is missing"; exit 1; }
+          # A key that doesn't match the app's would make every installed copy refuse the update.
+          app_key="$(plutil -extract SUPublicEDKey raw "$APP/Contents/Info.plist")"
+          [[ "$(printf '%s' "$SPARKLE_ED_PRIVATE_KEY" | scripts/sparkle-public-key)" == "$app_key" ]] ||
+            { echo "::error::SPARKLE_ED_PRIVATE_KEY does not match SUPublicEDKey in the app"; exit 1; }
+          sign_update=.build/artifacts/sparkle/Sparkle/bin/sign_update
+          [[ -x "$sign_update" ]] || { echo "::error::Sparkle sign_update not found"; exit 1; }
+          signature="$(printf '%s' "$SPARKLE_ED_PRIVATE_KEY" | "$sign_update" --ed-key-file - -p "$ZIP")"
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          scripts/appcast "$VERSION" "$BUILD" "$repo/releases/download/$TAG/$ZIP" "$(stat -f %z "$ZIP")" \
+            "$signature" "$repo/releases/tag/$TAG" > appcast.xml
+          scripts/release-notes "$TAG" > notes.md
+
+      # Draft first, publish last: releases/latest (the update feed) never points at a half-made release.
+      - name: Publish release
+        run: |
+          # A rerun after a failed publish replaces its leftover draft; a published release is never touched.
+          if [[ "$(gh release view "$TAG" --json isDraft -q .isDraft 2> /dev/null)" == true ]]; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" --verify-tag --draft --title "Limit Lantern $VERSION" --notes-file notes.md \
+            "$ZIP" appcast.xml "build/LimitLantern-$VERSION.dmg" "build/LimitLantern-$VERSION.dmg.sha256"
+          gh release edit "$TAG" --draft=false --latest
+
+      - name: Update Homebrew tap
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          if [[ -z "$TAP_TOKEN" ]]; then echo "::warning::TAP_TOKEN secret is missing; tap not updated"; exit 0; fi
+          git clone -q "https://x-access-token:$TAP_TOKEN@github.com/RajThakar70/homebrew-tap.git" tap
+          mkdir -p tap/Casks
+          scripts/cask "$VERSION" "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)" > tap/Casks/limit-lantern.rb
+          cd tap
+          git add Casks/limit-lantern.rb
+          if git diff --cached --quiet; then echo "Cask already up to date"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "[UPDATE] limit-lantern $VERSION"
+          git push -q origin HEAD
