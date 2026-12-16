@@ -113,3 +113,10 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
     #expect(AntigravityProvider.findAgy(in: [dir]) == agy)
     #expect(AntigravityProvider.findAgy(in: []) == nil)
 }
+
+@Test @MainActor func hiddenProviderIsNotShownInTheMenuBar() {
+    let usage: [ProviderID: Double] = [.cursor: 0.5, .claude: 0.2]
+    #expect(MenuBarIcon.account("cursor", usage: usage, changed: [:], expired: []) == .claude)
+    #expect(MenuBarIcon.account("auto", usage: usage, changed: [:], expired: []) == .claude)
+    #expect(MenuBarIcon.account("auto", usage: [:], changed: [:], expired: [.cursor]) == nil)
+}

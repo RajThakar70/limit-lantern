@@ -10,11 +10,11 @@ enum MenuBarIcon {
     /// Which account to show. "auto" means the one whose usage changed last.
     static func account(_ choice: String, usage: [ProviderID: Double],
                         changed: [ProviderID: Date], expired: Set<ProviderID>) -> ProviderID? {
-        if let chosen = ProviderID(rawValue: choice) { return chosen }
-        let live = ProviderID.allCases.filter { usage[$0] != nil }
+        if let chosen = ProviderID(rawValue: choice), ProviderID.visible.contains(chosen) { return chosen }
+        let live = ProviderID.visible.filter { usage[$0] != nil }
         return live.max {
             (changed[$0] ?? .distantPast, usage[$0] ?? 0) < (changed[$1] ?? .distantPast, usage[$1] ?? 0)
-        } ?? expired.first
+        } ?? ProviderID.visible.first(where: expired.contains)
     }
 
     static func image(icon: NSImage, bars: [Double], text: String) -> NSImage {

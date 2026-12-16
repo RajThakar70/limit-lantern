@@ -3,6 +3,8 @@ import Foundation
 enum ProviderID: String, CaseIterable, Identifiable, Codable {
     case claude, codex, cursor, antigravity
 
+    static let visible: [ProviderID] = [.claude, .codex, .antigravity]
+
     var id: Self { self }
     var name: String { rawValue.capitalized }
     /// Every domain this provider keeps sign-in data on.

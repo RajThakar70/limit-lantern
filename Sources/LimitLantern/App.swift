@@ -68,7 +68,7 @@ struct MenuBarLabel: View {
     var body: some View {
         var usage: [ProviderID: Double] = [:]
         var changed: [ProviderID: Date] = [:]
-        for id in ProviderID.allCases {
+        for id in ProviderID.visible {
             usage[id] = store.fullest(id)
             changed[id] = store.history.lastChange(id)
         }
