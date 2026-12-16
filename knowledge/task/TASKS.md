@@ -10,10 +10,8 @@ Finished work is in `git log`.
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
 ### Public release (open source, direct download)
-- [ ] Review the private repo and its public notes, then make it public
-- [ ] First GitHub release with the DMG and its SHA-256 checksum
 - [ ] Prove a real Sparkle update between two published builds on a clean Mac or VM
-- [ ] Turn on private vulnerability reporting; check the name for trademarks
+- [ ] Check the name "Limit Lantern" for trademarks
 - [ ] Legal review of provider terms
 - [ ] Try installing the DMG in a clean macOS VM (Intel untested by decision)
 - [ ] Provider icons: users without those apps see a symbol; check brand usage rules
