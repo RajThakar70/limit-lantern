@@ -3,6 +3,10 @@
 A macOS menu bar app that shows how much of your AI subscriptions you have used, when limits reset,
 and which free resets you are holding, and warns you before you hit a wall.
 
+[![test](https://github.com/RajThakar70/limit-lantern/actions/workflows/test.yml/badge.svg)](https://github.com/RajThakar70/limit-lantern/actions/workflows/test.yml)
+[![Latest release](https://img.shields.io/github/v/release/RajThakar70/limit-lantern)](https://github.com/RajThakar70/limit-lantern/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 > **Unofficial.** Limit Lantern is independent of Anthropic, OpenAI and Google. Claude and Codex
 > usage comes from private web endpoints. Antigravity usage comes from the local `agy` CLI.
 > These interfaces can change, and provider terms may restrict automated access.
