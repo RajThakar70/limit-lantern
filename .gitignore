@@ -7,3 +7,4 @@ graphify-out/
 .env*
 knowledge/archive/
 /knowledge/overview.html
+.claude/
