@@ -11,19 +11,16 @@ Finished work is in `git log`.
 
 ### Public release (open source, direct download)
 - [ ] Review the private repo and its public notes, then make it public
-- [ ] Decide the release bundle ID (never changes after first release)
-- [ ] Decide whether to publish AGENTS.md, CLAUDE.md and .claude/
 - [ ] First GitHub release with the DMG and its SHA-256 checksum
 - [ ] Auto-update: Sparkle with releases on GitHub. Prove a real update of an un-notarized app first;
   with the hardened runtime, library validation must be disabled for it
 - [ ] CONTRIBUTING and issue templates
 - [ ] Turn on private vulnerability reporting; check the name for trademarks
 - [ ] Legal review of provider terms
-- [ ] Try installing the DMG; try it on an Intel Mac if available
+- [ ] Try installing the DMG in a clean macOS VM (Intel untested by decision)
 - [ ] Provider icons: users without those apps see a symbol; check brand usage rules
 - [ ] Onboarding with "unofficial, may break" disclosure
 - [ ] Remote kill switch per provider
-- [ ] Paid signing and notarization: not now
 
 ### Next version
 - Launch at login

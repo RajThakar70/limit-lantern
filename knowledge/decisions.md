@@ -41,3 +41,9 @@
   account IDs in history, alerts and UI, and it can't be tested without a second account.
 - Lessons from this build live in the personal skill `~/.claude/skills/macos-menubar-app/` (playbook,
   pitfalls, starter template). Add new macOS pitfalls there.
+- Release follows mac-dev-setup (adopted 2026-12-17): bundle ID `io.github.rajthakar70.limitlantern`
+  (replaces `dev.limitlantern.app`; no installs yet); free only, ad-hoc signed, not notarized;
+  Sparkle 2 feed on GitHub Releases with this app's own EdDSA key; tag `vX.Y.Z` triggers a release
+  workflow; cask in `RajThakar70/homebrew-tap`; CONTRIBUTING, SECURITY, issue forms; history scanned for
+  secrets. AGENTS.md and CLAUDE.md are published, `.claude/` is ignored (holds local paths).
+  Intel: universal build, not tested on an Intel Mac.
