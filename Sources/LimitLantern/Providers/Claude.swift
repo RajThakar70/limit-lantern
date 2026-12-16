@@ -45,7 +45,7 @@ struct ClaudeProvider: UsageProvider {
             return Array(repeating: FreeReset(kind: grant.type ?? "reset", expiresAt: expiry),
                          count: min(max(0, grant.resetsLeft ?? 0), 50))
         }
-        var snapshot = UsageSnapshot(fetchedAt: now, plan: plan, windows: windows,
+        var snapshot = UsageSnapshot(fetchedAt: now, plan: plan, windows: windows.weeklyFirst,
                                      freeResets: resets, credits: nil)
         snapshot.breakdown = (usage.sevenDayBreakdown?.rows ?? [])
             .map { Share(name: $0.displayName, percent: $0.percent) }
