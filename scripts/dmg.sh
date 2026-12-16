@@ -23,8 +23,8 @@ bundle "$app" build/release/LimitLantern-universal LimitLantern "$bin"
 
 version=${VERSION:-0.0.0}
 build=${BUILD_NUMBER:-$(git rev-list --count HEAD)}
-# TODO before publishing: paste the limit-lantern public key between the quotes.
-default_public_key=""
+# Public half of the limit-lantern Sparkle key (private: owner's keychain + SPARKLE_ED_PRIVATE_KEY secret).
+default_public_key="ZFKzSNQLF8tAQ1gPy/ERcKm/k4bsuPrF5YhjQ07fYdU="
 key=${SPARKLE_PUBLIC_KEY-$default_public_key}
 plist="$app/Contents/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$version" "$plist"
