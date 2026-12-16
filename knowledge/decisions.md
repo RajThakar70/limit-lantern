@@ -15,7 +15,8 @@
 - Provider icons come from the installed provider apps; none are bundled.
 - A sign-in counts as expired only after two rejected tries, 3 s apart.
 - No focus rings anywhere. Cost: keyboard users can't see where focus is; revisit before release.
-- Trend marks are neutral; only ▲ turns warning color when the limit would fill before resetting.
+- Trend marks follow the "left" shown (▼ = left falling, usage rising) and are neutral; only ▼ turns
+  warning color when the limit would fill before resetting. Stored trends stay as usage.
 - Popover cards are all open (no expand/collapse). Menu bar stays monochrome.
 - Sign-in stays inside the app (the default browser can't hand its session back).
 - No App Store and no paid distribution (indie): free DMG or source; open source is acceptable.

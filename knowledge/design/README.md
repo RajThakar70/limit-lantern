@@ -5,8 +5,9 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
 (2026-11-26); the Swift code is now the reference. Numbers are made up.
 
 ## New in this round
-- Trend mark beside each percentage: ▲ rising, ▼ went down, – unchanged. Neutral color; only ▲ turns
-  warning color when the limit would fill before resetting.
+- Trend mark beside each percentage. It follows the "left" shown (2026-12-16): ▼ left is falling
+  (usage rising), ▲ rising, – unchanged. Neutral color; only ▼ turns warning color when the limit
+  would fill before resetting.
 - Claude usage by product over time; donut on the first day.
 - Notifications tab in the Dashboard, with filters and an empty state.
 
@@ -20,6 +21,17 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
   `.scrollContentBackground(.hidden)` and `.listRowBackground`. Menu bar stays monochrome.
 - Neon glow: `.shadow(color:radius:)` on bars, lines and big numbers.
 - Color checks: warm and neon shades are lighter than the dataviz guide's band; kept for the look.
+
+## Limit row (2026-12-16, replaces the side-by-side columns)
+- `LimitRow` in `Components.swift`, used by the popover (`compact`, 16 pt bar) and the Dashboard
+  (28 pt bar, forecast line under it). Left: name, big "N% left" (`Fonts.percent`) and the trend
+  mark, at a fixed minimum width so bars line up. Right: the bar.
+- Bar fill = what's left, in the provider color. The used part is hatched (1 pt diagonals, `dim` at
+  0.35, drawn with a `Canvas`) on `raised` at 0.5.
+- Pace marker: 2 pt white capsule at `(resetsAt − now) / windowLength` ("5-hour" 5 h, "Weekly"
+  7 days, else no marker). Fill left of the marker = using faster than evenly.
+- Pill at the bar's right end: `arrow.clockwise` + "3h 11m", and `· ticket N` when free resets are
+  banked. Dark `surface` at 0.85.
 
 ## Building it (macOS 15)
 - Limits chart: `LineMark`; dashed series for the forecast; dotted `RuleMark` per `crosses` rule;
