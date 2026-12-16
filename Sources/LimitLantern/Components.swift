@@ -96,15 +96,14 @@ struct AllWindowButtons: NSViewRepresentable {
     }
 }
 
-/// ▼ "left" is falling (usage rising), ▲ rising, – unchanged. Neutral, except when on course to fill
-/// before the reset. `trend` is stored as usage; only the glyph follows the "left" shown.
+/// ▲ rising, ▼ dropped, – unchanged. Neutral, except when on course to fill before the reset.
 struct TrendMark: View {
     let trend: Trend
     let willFill: Bool
 
     var body: some View {
-        let label = trend == .up ? "Falling" : trend == .down ? "Rising" : "No change"
-        Text(trend == .up ? "▼" : trend == .down ? "▲" : "–")
+        let label = trend == .up ? "Rising" : trend == .down ? "Dropped" : "No change"
+        Text(trend == .up ? "▲" : trend == .down ? "▼" : "–")
             .font(Theme.Fonts.caption)
             .foregroundStyle(trend == .up && willFill ? Theme.Colors.warning : Theme.Colors.dim)
             .help(label)
@@ -123,8 +122,8 @@ func paceFraction(_ window: UsageWindow, now: Date) -> Double? {
     return min(max(resetsAt.timeIntervalSince(now) / length, 0), 1)
 }
 
-/// One limit, full width: name and big "N% left" with trend, then a bar whose fill is what's left,
-/// the used part hatched, a white pace marker and a countdown pill at its right end.
+/// One limit, full width: name and big "N%" used with trend, then a bar filled by what's used,
+/// a white pace marker and a countdown pill at its right end.
 struct LimitRow: View {
     let provider: ProviderID
     let window: UsageWindow
@@ -134,47 +133,35 @@ struct LimitRow: View {
     let now: Date
 
     var body: some View {
-        let left = window.usedFraction.map { 1 - min(max($0, 0), 1) }
-        wide(left)
-    }
-
-    private func wide(_ left: Double?) -> some View {
-        HStack(spacing: Theme.Spacing.l) {
+        let used = window.usedFraction.map { min(max($0, 0), 1) }
+        return HStack(spacing: Theme.Spacing.l) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(left?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
+                    Text(used?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
                         .font(Theme.Fonts.percent).monospacedDigit()
                         .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
-                    if left != nil { Text("left").font(Theme.Fonts.body).foregroundStyle(Theme.Colors.dim) }
                     TrendMark(trend: trend, willFill: willFill)
                 }
             }
             .fixedSize()
             .frame(minWidth: 150, alignment: .leading)   // bars line up
-            bar(left ?? 0)
+            bar(used ?? 0)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func bar(_ left: Double) -> some View {
+    private func bar(_ used: Double) -> some View {
         let height: CGFloat = 28
         let color = Theme.Colors.provider(provider)
         return GeometryReader { geometry in
             let width = geometry.size.width
             ZStack(alignment: .leading) {
-                Canvas { context, size in
-                    var hatch = Path()
-                    for x in stride(from: -size.height, to: size.width, by: 5) {
-                        hatch.move(to: CGPoint(x: x, y: size.height))
-                        hatch.addLine(to: CGPoint(x: x + size.height, y: 0))
-                    }
-                    context.stroke(hatch, with: .color(Theme.Colors.dim.opacity(0.35)), lineWidth: 1)
-                }
-                .background(Theme.Colors.raised.opacity(0.5))
-                Rectangle().fill(color).frame(width: width * left)
+                Rectangle().fill(color.opacity(0.2))
+                Rectangle().fill(color).frame(width: width * used)
                     .shadow(color: Theme.glow(color), radius: 4)
-                if let pace = paceFraction(window, now: now) {
+                // At the share of time gone: fill past it = using faster than evenly.
+                if let pace = paceFraction(window, now: now).map({ 1 - $0 }) {
                     Capsule().fill(.white)
                         .frame(width: 2, height: height - 4)
                         .offset(x: min(max(width * pace - 1, 0), width - 2))
@@ -208,7 +195,7 @@ struct LimitRow: View {
     }
 }
 
-/// One limit in the popover: name, big "% left" with trend, thin bar, countdown.
+/// One limit in the popover: name, big "% used" with trend, thin bar, countdown.
 struct LimitColumn: View {
     let provider: ProviderID
     let window: UsageWindow
@@ -217,17 +204,15 @@ struct LimitColumn: View {
     let now: Date
 
     var body: some View {
-        let left = window.usedFraction.map { 1 - min(max($0, 0), 1) }
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(left?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
+                Text(window.usedFraction?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
                     .font(Theme.Fonts.percent).monospacedDigit()
                     .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
-                if left != nil { Text("left").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim) }
                 TrendMark(trend: trend, willFill: willFill)
             }
-            UsageBar(fraction: left ?? 0, provider: provider, height: 8)
+            UsageBar(fraction: window.usedFraction ?? 0, provider: provider, height: 8)
             if let resetsAt = window.resetsAt {
                 Text("Resets in \(countdownText(to: resetsAt, now: now))")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)

@@ -99,12 +99,12 @@ struct RuleEditor: View {
                 }
                 switch rule.trigger {
                 case .crosses:
-                    number("Percent left", left($rule.percent), 0...99)
+                    number("Percent used", $rule.percent, 1...100)
                 case .resetsSoon:
                     number("Minutes before", $rule.minutes, 1...1440)
-                    number("Only if left at most (%)", left($rule.onlyIfUsed), 0...100)
+                    number("Only if used at least (%)", $rule.onlyIfUsed, 0...100)
                 case .hasReset:
-                    number("Only if left at most (%)", left($rule.onlyIfUsed), 0...100)
+                    number("Only if used at least (%)", $rule.onlyIfUsed, 0...100)
                 }
                 Text(rule.summary).foregroundStyle(Theme.Colors.dim)
             }
@@ -127,12 +127,6 @@ struct RuleEditor: View {
     }
 
     /// Typed or stepped, always kept inside `range`.
-    /// Shows a stored "% used" as "% left".
-    private func left(_ used: Binding<Int>) -> Binding<Int> {
-        Binding(get: { AlertRule.leftPercent(fromStored: used.wrappedValue) },
-                set: { used.wrappedValue = AlertRule.stored(fromLeft: $0) })
-    }
-
     private func number(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>) -> some View {
         let clamped = Binding(get: { value.wrappedValue },
                               set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) })
