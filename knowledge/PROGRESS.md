@@ -5,13 +5,12 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 (Cursor code kept, hidden).
 
 ## Now
-- Antigravity + "% left" bars: built on branch `feat/antigravity-left-bars` ([plan](plans/2026-12-16-antigravity-and-bars.md)); 53 tests pass, live agy fetch works, screenshots updated. Awaiting owner OK to merge.
-- Shipped: themed popover, Dashboard, Settings, alerts (Mac and ntfy), DMG pipeline, weekly summary,
-  quiet hours, local token counts. 46 tests pass. Open-source items in [task/TASKS.md](task/TASKS.md).
+- Release 0.2.0 built (`build/LimitLantern-0.2.0.dmg`): Antigravity via `agy usage --json`, Cursor hidden,
+  "% left" everywhere, popover columns, Dashboard rows with pace marker. 53 tests pass. Plan and spec archived.
 
 ## Next step
-Owner OK → merge `feat/antigravity-left-bars` into master, archive the plan and spec, then run the dev app
-(`./scripts/run.sh`) and check the menu bar text and alert editor by eye (not covered by screenshots). Afterwards (owner): sign out and back in once, try the DMG.
+(Owner) install the 0.2.0 DMG, check the menu bar text and the alert editor read "% left", and that
+Antigravity shows live numbers. Then task/TASKS.md "Public release".
 
 ## Open questions
 - The "expired during refresh" flash was not reproduced; now needs two rejections. Unconfirmed fix.

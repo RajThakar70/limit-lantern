@@ -21,8 +21,7 @@
 ## Plans
 | File | Read when |
 |---|---|
-| [plans/2026-12-16-antigravity-and-bars.md](plans/2026-12-16-antigravity-and-bars.md) | Building Antigravity, hidden Cursor, "% left" rows |
-| [specs/2026-12-16-antigravity-and-bars-design.md](specs/2026-12-16-antigravity-and-bars-design.md) | Its design |
+| (none) | No active plan |
 
 ## Reports
 | File | Read when |
