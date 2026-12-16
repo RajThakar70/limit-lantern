@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Print a one-item Sparkle appcast for a release.
+# Usage: scripts/appcast VERSION BUILD ZIP_URL LENGTH ED_SIGNATURE NOTES_URL
+set -euo pipefail
+[[ $# -eq 6 ]] || { echo "Usage: $0 VERSION BUILD ZIP_URL LENGTH ED_SIGNATURE NOTES_URL" >&2; exit 2; }
+version="$1" build="$2" url="$3" length="$4" signature="$5" notes="$6"
+cat <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Limit Lantern</title>
+    <item>
+      <title>${version}</title>
+      <pubDate>$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')</pubDate>
+      <sparkle:version>${build}</sparkle:version>
+      <sparkle:shortVersionString>${version}</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>${notes}</sparkle:releaseNotesLink>
+      <enclosure url="${url}" length="${length}" type="application/octet-stream" sparkle:edSignature="${signature}"/>
+    </item>
+  </channel>
+</rss>
+XML

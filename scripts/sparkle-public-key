@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Print the Sparkle public key (base64) for a private key read from stdin (base64 seed, as
+# `generate_keys -x` exports it). The release job uses it to check the secret matches the app.
+set -euo pipefail
+# The seed wrapped in an Ed25519 PKCS#8 header, so openssl can read it.
+{ printf '\x30\x2e\x02\x01\x00\x30\x05\x06\x03\x2b\x65\x70\x04\x22\x04\x20'; base64 -d | head -c 32; } |
+    openssl pkey -inform DER -pubout -outform DER | tail -c 32 | base64

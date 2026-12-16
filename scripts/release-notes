@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Print release notes for TAG: one line per commit since the previous v* tag (all commits if none).
+# Usage: scripts/release-notes TAG
+set -euo pipefail
+[[ $# -eq 1 ]] || { echo "Usage: $0 TAG" >&2; exit 2; }
+tag="$1"
+previous="$(git describe --tags --abbrev=0 --match 'v*' "${tag}^" 2> /dev/null || true)"
+git log --no-merges --pretty='- %s' "${previous:+${previous}..}${tag}"

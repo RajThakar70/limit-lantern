@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Print the Homebrew cask for a release, from packaging/limit-lantern.rb.in.
+# Usage: scripts/cask VERSION SHA256
+set -euo pipefail
+[[ $# -eq 2 ]] || { echo "Usage: $0 VERSION SHA256" >&2; exit 2; }
+sed -e "s/@VERSION@/$1/" -e "s/@SHA256@/$2/" "$(dirname "${BASH_SOURCE[0]}")/../packaging/limit-lantern.rb.in"
