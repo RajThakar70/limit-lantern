@@ -12,8 +12,8 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
 
 @Test func claudeUsageAndFreeReset() throws {
     let snapshot = try ClaudeProvider.parse(fixture("claude-usage"), plan: "Pro", now: now)
-    #expect(snapshot.windows.map(\.name) == ["Weekly", "5-hour"])
-    #expect(snapshot.windows.map(\.usedFraction) == [0.01, 0.05])
+    #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly"])
+    #expect(snapshot.windows.map(\.usedFraction) == [0.05, 0.01])
     #expect(snapshot.windows.allSatisfy { $0.resetsAt != nil })
     #expect(snapshot.freeResets == [FreeReset(kind: "full", expiresAt: parseDate("2026-12-10T22:00:00+00:00"))])
     #expect(ClaudeProvider.plan(["chat", "claude_pro"]) == "Pro")
@@ -42,8 +42,8 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
     let snapshot = try CodexProvider.parse(usage: fixture("codex-usage"),
                                            resets: fixture("codex-resets"), now: now)
     #expect(snapshot.plan == "Plus")
-    #expect(snapshot.windows.map(\.name) == ["Weekly", "5-hour"])
-    #expect(snapshot.windows[1].resetsAt == Date(timeIntervalSince1970: 1_795_719_982))
+    #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly"])
+    #expect(snapshot.windows[0].resetsAt == Date(timeIntervalSince1970: 1_795_719_982))
     #expect(snapshot.freeResets.count == 2)
     #expect(snapshot.freeResets.compactMap(\.expiresAt).count == 2)
 }
@@ -80,11 +80,11 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
 @Test func antigravityGroupsAndWindows() throws {
     let snapshot = try AntigravityProvider.parse(fixture("agy-usage"), now: now)
     let windows = snapshot.windows
-    try #require(windows.map(\.name) == ["Gemini · Weekly", "Gemini · 5-hour",
-                                       "Claude & GPT · Weekly", "Claude & GPT · 5-hour"])
-    #expect(windows.compactMap(\.usedFraction).map { ($0 * 100).rounded() / 100 } == [0.07, 0.10, 0.5, 0])
-    #expect(windows[3].resetsAt == nil)
-    #expect(windows[0].resetsAt == parseDate("2026-12-22T11:45:01Z"))
+    try #require(windows.map(\.name) == ["Gemini · 5-hour", "Gemini · Weekly",
+                                       "Claude & GPT · 5-hour", "Claude & GPT · Weekly"])
+    #expect(windows.compactMap(\.usedFraction).map { ($0 * 100).rounded() / 100 } == [0.10, 0.07, 0, 0.5])
+    #expect(windows[2].resetsAt == nil)
+    #expect(windows[1].resetsAt == parseDate("2026-12-22T11:45:01Z"))
     #expect(snapshot.plan == nil)
     #expect(snapshot.freeResets.isEmpty)
 }

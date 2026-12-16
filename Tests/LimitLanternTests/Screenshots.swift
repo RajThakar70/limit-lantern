@@ -13,7 +13,7 @@ func readmeScreenshots() throws {
     }
     func snapshot(_ plan: String, _ five: Double, _ week: Double, reset: String) -> UsageSnapshot {
         var snapshot = UsageSnapshot(fetchedAt: now, plan: plan,
-                                     windows: [window("Weekly", week, 270_000), window("5-hour", five, 6_600)],
+                                     windows: [window("5-hour", five, 6_600), window("Weekly", week, 270_000)],
                                      freeResets: [FreeReset(kind: reset, expiresAt: now + 700_000)], credits: nil)
         snapshot.email = "you@example.com"
         return snapshot
@@ -23,8 +23,8 @@ func readmeScreenshots() throws {
                         Share(name: "Other", percent: 5)]
     let codex = snapshot("Plus", 0.18, 0.93, reset: "Full reset (Weekly + 5 hr)")
     let antigravity = UsageSnapshot(fetchedAt: now, plan: nil, windows: [
-        window("Gemini · Weekly", 0.07, 490_000), window("Gemini · 5-hour", 0.1, 11_000),
-        window("Claude & GPT · Weekly", 0.5, 500_000), window("Claude & GPT · 5-hour", 0.32, 9_000)],
+        window("Gemini · 5-hour", 0.1, 11_000), window("Gemini · Weekly", 0.07, 490_000),
+        window("Claude & GPT · 5-hour", 0.32, 9_000), window("Claude & GPT · Weekly", 0.5, 500_000)],
         freeResets: [], credits: nil)
 
     var samples: [Sample] = []
