@@ -1,7 +1,7 @@
 # Provider endpoints
 
 Spike notes, 2026-11-26. Sign-in in the app's `WKWebView` plus `URLSession` requests work for
-all three (tested by the owner). Sample responses (redacted, trimmed) are in [fixtures/](fixtures/).
+all three (tested by the owner). Sample responses (redacted, trimmed) are in [fixtures/](../fixtures/).
 CONFIRMED = called from a signed-in browser. DOCS = CodexBar's docs only, not called.
 
 Never call redeem/consume endpoints: the app is read-only.

@@ -1,21 +1,23 @@
 # Progress
 
 ## Goal
-Limit Lantern: macOS menu bar app tracking Claude, Codex and Cursor usage and free resets.
+Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage and free resets
+(Cursor code kept, hidden).
 
 ## Now
-App is feature-complete for a first share: themed popover, Dashboard and Settings, alerts (Mac and
-ntfy phone push confirmed), DMG pipeline. 46 tests pass. Weekly summary, quiet hours, battery saving and local token counts added. Security findings fixed; renamed to Limit Lantern; MIT license.
+- Antigravity + new limit bars: design agreed in chat 2026-12-16, being written up; plan to follow.
+- Shipped: themed popover, Dashboard, Settings, alerts (Mac and ntfy), DMG pipeline, weekly summary,
+  quiet hours, local token counts. 46 tests pass. Open-source items in [task/TASKS.md](task/TASKS.md).
 
 ## Next step
-(Owner) sign out and back in once in the app, and try the DMG. Then task/TASKS.md "Public release".
-
-## Open source
-Published from one clean commit under MIT. Remaining items are in task/TASKS.md.
+Write the design for Antigravity (via `agy usage --json`), hiding Cursor and "% left" bars with a pace
+marker, then the plan, then build. Afterwards (owner): sign out and back in once, try the DMG.
 
 ## Open questions
 - The "expired during refresh" flash was not reproduced; now needs two rejections. Unconfirmed fix.
 - Xcode not installed (deferred).
-- "Limit Lantern" had no GitHub repository; trademarks and domain unchecked.
-- Release bundle ID `dev.limitlantern.app` is a placeholder choice; change before the first public release
-  if wanted (never after).
+- "Limit Lantern" trademarks and domain unchecked.
+- Release bundle ID `dev.limitlantern.app` is a placeholder; change before the first public release if wanted.
+
+## Blocked
+Nothing.

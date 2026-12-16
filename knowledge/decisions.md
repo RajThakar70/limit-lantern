@@ -15,7 +15,6 @@
 - Provider icons come from the installed provider apps; none are bundled.
 - A sign-in counts as expired only after two rejected tries, 3 s apart.
 - No focus rings anywhere. Cost: keyboard users can't see where focus is; revisit before release.
-- Design: option A, stacked cards, always dark; themes Warm dark (default) and Neon Dracula.
 - Trend marks are neutral; only ▲ turns warning color when the limit would fill before resetting.
 - Popover cards are all open (no expand/collapse). Menu bar stays monochrome.
 - Sign-in stays inside the app (the default browser can't hand its session back).
