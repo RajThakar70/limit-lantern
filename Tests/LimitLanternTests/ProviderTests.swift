@@ -76,3 +76,27 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
         try await confirmingSignOut(delay: .zero) { try await gone.answer() }
     }
 }
+
+@Test func antigravityGroupsAndWindows() throws {
+    let snapshot = try AntigravityProvider.parse(fixture("agy-usage"), now: now)
+    let windows = snapshot.windows
+    try #require(windows.map(\.name) == ["Gemini · 5-hour", "Gemini · Weekly",
+                                       "Claude & GPT · 5-hour", "Claude & GPT · Weekly"])
+    #expect(windows.compactMap(\.usedFraction).map { ($0 * 100).rounded() / 100 } == [0.10, 0.07, 0, 0.5])
+    #expect(windows[2].resetsAt == nil)
+    #expect(windows[1].resetsAt == parseDate("2026-12-22T11:45:01Z"))
+    #expect(snapshot.plan == nil)
+    #expect(snapshot.freeResets.isEmpty)
+}
+
+@Test func antigravityFailureIsSignedOut() throws {
+    #expect(throws: ProviderError.signedOut) {
+        try AntigravityProvider.parse(Data(#"{"status":"ERROR"}"#.utf8), now: now)
+    }
+    let data = Data("""
+        {"status":"SUCCESS","command":{"data":{"groups":[{"name":"Other","buckets":[{"window":"5h"}]}]}}}
+        """.utf8)
+    let snapshot = try AntigravityProvider.parse(data, now: now)
+    #expect(snapshot.windows.first?.name == "Other · 5-hour")
+    #expect(snapshot.windows.first?.usedFraction == nil)
+}

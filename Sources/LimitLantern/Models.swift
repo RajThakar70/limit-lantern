@@ -1,7 +1,7 @@
 import Foundation
 
 enum ProviderID: String, CaseIterable, Identifiable, Codable {
-    case claude, codex, cursor
+    case claude, codex, cursor, antigravity
 
     var id: Self { self }
     var name: String { rawValue.capitalized }
@@ -11,6 +11,7 @@ enum ProviderID: String, CaseIterable, Identifiable, Codable {
         case .claude: ["claude.ai", "anthropic.com"]
         case .codex: ["chatgpt.com", "openai.com"]
         case .cursor: ["cursor.com", "cursor.sh", "workos.com"]
+        case .antigravity: []
         }
     }
     var host: String {
@@ -18,6 +19,7 @@ enum ProviderID: String, CaseIterable, Identifiable, Codable {
         case .claude: "claude.ai"
         case .codex: "chatgpt.com"
         case .cursor: "cursor.com"
+        case .antigravity: "antigravity.google"
         }
     }
     var loginURL: URL {
@@ -25,6 +27,7 @@ enum ProviderID: String, CaseIterable, Identifiable, Codable {
         case .claude: URL(string: "https://claude.ai/login")!
         case .codex: URL(string: "https://chatgpt.com/auth/login")!
         case .cursor: URL(string: "https://cursor.com/dashboard")!
+        case .antigravity: URL(string: "https://antigravity.google")!
         }
     }
 }

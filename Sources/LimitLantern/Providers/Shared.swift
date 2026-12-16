@@ -34,6 +34,7 @@ extension ProviderID {
         case .claude: ClaudeProvider()
         case .codex: CodexProvider()
         case .cursor: CursorProvider()
+        case .antigravity: AntigravityProvider()
         }
     }
 
