@@ -84,7 +84,7 @@ struct CodexProvider: UsageProvider {
         }
 
         let credits = usage.credits?.balance.flatMap { Decimal(string: $0) }
-        var snapshot = UsageSnapshot(fetchedAt: now, plan: usage.planType?.capitalized, windows: windows.weeklyFirst,
+        var snapshot = UsageSnapshot(fetchedAt: now, plan: usage.planType?.capitalized, windows: windows,
                                      freeResets: freeResets, credits: credits)
         snapshot.details = credits.map { [Detail(label: "Credits", value: $0.formatted())] } ?? []
         return snapshot

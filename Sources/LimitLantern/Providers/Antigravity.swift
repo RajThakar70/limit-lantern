@@ -95,7 +95,7 @@ struct AntigravityProvider: UsageProvider {
             case "Claude and GPT models": "Claude & GPT"
             default: group.name
             }
-            for (key, suffix) in [("weekly", "Weekly"), ("5h", "5-hour")] {
+            for (key, suffix) in [("5h", "5-hour"), ("weekly", "Weekly")] {
                 guard let bucket = group.buckets.first(where: { $0.window == key }) else { continue }
                 windows.append(UsageWindow(name: "\(name) · \(suffix)",
                                            usedFraction: bucket.remainingFraction.map { 1 - $0 },

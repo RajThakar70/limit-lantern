@@ -43,13 +43,6 @@ struct UsageWindow: Equatable, Sendable {
     let resetsAt: Date?
 }
 
-extension [UsageWindow] {
-    /// Weekly limits first (owner's choice); the order is otherwise kept.
-    var weeklyFirst: [UsageWindow] {
-        filter { $0.name.hasSuffix("Weekly") } + filter { !$0.name.hasSuffix("Weekly") }
-    }
-}
-
 /// A banked reset the user can redeem on the provider's site. The app never redeems it.
 struct FreeReset: Equatable, Sendable {
     let kind: String
