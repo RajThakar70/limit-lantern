@@ -5,7 +5,7 @@ when they expire, and warns before a limit is hit. Free for now; paid features m
 Inspiration: https://amirhayek.dev/ClaudeUsage/
 
 ## Risk (not legal advice)
-- No provider has an official usage API; endpoints can change or be blocked at any time.
+- Usage tracking is unofficial. Web endpoints and Antigravity CLI output can change or stop working.
 - Consumer terms restrict automated access, so a public release needs legal review.
 - Mitigations: read-only, gentle polling, everything local, no telemetry, remote kill switch,
   clear disclosure, remove a provider if asked.

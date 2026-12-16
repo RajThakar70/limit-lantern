@@ -31,7 +31,7 @@ struct AccountsTab: View {
     var body: some View {
         Form {
             Section("Accounts") {
-                ForEach(ProviderID.allCases) { row($0) }
+                ForEach(ProviderID.visible) { row($0) }
             }
             .listRowBackground(Theme.Colors.card)
             Text("Sign in on the provider’s page or through agy. Limit Lantern never sees your password.")

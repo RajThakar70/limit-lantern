@@ -9,7 +9,7 @@ struct DevTestingTab: View {
     var body: some View {
         Form {
             Section("Usage request") {
-                ForEach(ProviderID.allCases) { provider in
+                ForEach(ProviderID.visible) { provider in
                     LabeledContent(provider.name) {
                         Text(status[provider] ?? "").foregroundStyle(Theme.Colors.dim)
                         Button("Check") {

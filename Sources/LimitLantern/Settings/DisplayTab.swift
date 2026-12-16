@@ -10,7 +10,7 @@ struct DisplayTab: View {
             Section("Menu bar") {
                 Picker("Show", selection: $account) {
                     Text("Auto").tag("auto")
-                    ForEach(ProviderID.allCases) { Text($0.name).tag($0.rawValue) }
+                    ForEach(ProviderID.visible) { Text($0.name).tag($0.rawValue) }
                 }
                 Text("Auto shows the account whose usage changed most recently. The bars are its "
                      + "limits; the number is the fullest one.")

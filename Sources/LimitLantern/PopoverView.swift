@@ -58,7 +58,7 @@ struct PopoverContent: View {
             // Re-drawn every minute so countdowns stay current.
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 VStack(spacing: Theme.Spacing.m) {
-                    ForEach(ProviderID.allCases) { card($0, now: context.date) }
+                    ForEach(ProviderID.visible) { card($0, now: context.date) }
                 }
             }
             Button(action: openDashboard) {

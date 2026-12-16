@@ -7,7 +7,7 @@
 - Swift package, so it builds without Xcode. Minimum macOS 15 (macOS has no LTS).
 - History in a JSON file, 30 days. No Keychain: cookies persist in WebKit.
 - Read-only: never redeem a reset or change anything on a provider account.
-- Providers for v1: Claude, Codex, Cursor. Further Cursor work later.
+- Providers for v1: Claude, Codex, Antigravity (via `agy usage --json`). Cursor hidden, code kept.
 - Launch at login: next version.
 - Polling 5 min; 1 min when a limit is 80%+ or about to reset; backoff up to 60 min.
 - Burn rate: last hour for hour-based limits, 24 h for weekly/monthly; restarts after a reset.

@@ -88,7 +88,7 @@ struct DashboardContent: View {
 
     private var header: some View {
         HStack(spacing: Theme.Spacing.s) {
-            ForEach(ProviderID.allCases) { id in
+            ForEach(ProviderID.visible) { id in
                 tab(id.rawValue, id.name, color: Theme.Colors.provider(id)) { ProviderIconView(id: id, size: 18) }
             }
             Spacer()

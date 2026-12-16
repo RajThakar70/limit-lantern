@@ -95,7 +95,7 @@ struct RuleEditor: View {
                 }
                 Picker("On", selection: $rule.provider) {
                     Text("All accounts").tag(ProviderID?.none)
-                    ForEach(ProviderID.allCases) { Text($0.name).tag(ProviderID?.some($0)) }
+                    ForEach(ProviderID.visible) { Text($0.name).tag(ProviderID?.some($0)) }
                 }
                 switch rule.trigger {
                 case .crosses:

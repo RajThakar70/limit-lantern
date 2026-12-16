@@ -10,6 +10,7 @@ Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/s
 | `App.swift` | Scenes, Dock click, menu bar label |
 | `Models.swift` | `ProviderID`, `UsageSnapshot`, `UsageWindow`, `FreeReset` |
 | `Providers/` | Fetch and parse, one file per provider |
+| `Providers/Antigravity.swift` | Locate agy, run its usage command and parse quota windows |
 | `Session.swift` | Cookie-scoped GETs (no redirects), sign out |
 | `UsageStore.swift` | State and background refresh loop |
 | `Polling.swift`, `Forecast.swift`, `History.swift` | Timing, burn rate, JSON history |

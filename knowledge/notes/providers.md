@@ -41,6 +41,21 @@ Auth: signed-in cookies (CodexBar says `sessionKey` is enough; test in the app).
   - Other code-named keys appear and are mostly null; ignore unknown keys.
 - `GET /api/organizations/{uuid}/overage_spend_limit`: returned null here
 
+## Antigravity
+
+Run `agy usage --json` using the CLI’s own sign-in. Search `~/.local/bin`, `/opt/homebrew/bin`,
+then `/usr/local/bin`. Disable auto-update for this invocation. Missing CLI prompts installation.
+A nonzero exit or non-`SUCCESS` status prompts sign-in. A 90-second timeout or output over 1 MiB
+counts as a request failure and preserves the last good snapshot.
+
+Read `command.data.groups[].name` and each group’s `buckets[]`. Show `window` values `5h` before
+`weekly`. Store one minus `remaining_fraction` as usage. Missing fractions and ISO 8601
+`reset_time` values stay unknown. See [sample output](../fixtures/agy-usage.json).
+
+Google’s [FAQ](https://antigravity.google/docs/faq/) permits supported CLI use and prohibits
+direct reuse of Antigravity credentials in third-party tools. Never extract tokens. Review the
+[terms for the applicable plan](https://antigravity.google/docs/plans/) before distribution.
+
 ## Cursor (cursor.com), CONFIRMED on Free
 
 Auth: signed-in cookies (CodexBar names `WorkosCursorSessionToken`).

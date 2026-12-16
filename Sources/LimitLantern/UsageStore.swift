@@ -37,7 +37,7 @@ final class UsageStore {
     @ObservationIgnored private let notifier = Notifier()
 
     init() {
-        expired = Set(ProviderID.allCases.filter(notifier.isExpired))
+        expired = Set(ProviderID.visible.filter(notifier.isExpired))
         // Refresh right after the Mac wakes, once the network has had a moment.
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
@@ -67,7 +67,7 @@ final class UsageStore {
     /// Fetches providers that are due; `force` fetches all of them now.
     func refresh(force: Bool = false) async {
         guard !isRefreshing else { return }
-        let due = ProviderID.allCases.filter { force || (nextDue[$0] ?? .distantPast) <= .now }
+        let due = ProviderID.visible.filter { force || (nextDue[$0] ?? .distantPast) <= .now }
         guard !due.isEmpty else { return }
         isRefreshing = true
         defer { isRefreshing = false }
