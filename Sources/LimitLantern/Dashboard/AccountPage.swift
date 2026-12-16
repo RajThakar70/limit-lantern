@@ -123,7 +123,7 @@ struct AccountPage: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     LimitRow(provider: id, window: window, trend: trends[window.name] ?? .flat,
                              willFill: forecasts[window.name]?.fullAt != nil,
-                             freeResets: snapshot.freeResets.count, now: .now, compact: false)
+                             freeResets: snapshot.freeResets.count, now: .now)
                     if let forecast = forecasts[window.name] {
                         Text(forecast.rate(window.name) + (forecast.warning.map { " · \($0)" } ?? ""))
                             .font(Theme.Fonts.caption)

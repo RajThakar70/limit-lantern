@@ -22,9 +22,11 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
 - Neon glow: `.shadow(color:radius:)` on bars, lines and big numbers.
 - Color checks: warm and neon shades are lighter than the dataviz guide's band; kept for the look.
 
-## Limit row (2026-12-16, replaces the side-by-side columns)
-- `LimitRow` in `Components.swift`, used by the popover (`compact`, 16 pt bar) and the Dashboard
-  (28 pt bar, forecast line under it). Left: name, big "N% left" (`Fonts.percent`) and the trend
+## Limit row (2026-12-16, Dashboard only)
+- The popover keeps the original `LimitColumn` (owner preferred it), now showing "N% left" with the
+  bar filled by what's left; two columns per line in a `Grid`, so Antigravity's four limits make two
+  lines (one per model group).
+- `LimitRow` in `Components.swift` is used by the Dashboard (28 pt bar, forecast line under it). Left: name, big "N% left" (`Fonts.percent`) and the trend
   mark, at a fixed minimum width so bars line up. Right: the bar.
 - Bar fill = what's left, in the provider color. The used part is hatched (1 pt diagonals, `dim` at
   0.35, drawn with a `Canvas`) on `raised` at 0.5.
