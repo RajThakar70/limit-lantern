@@ -12,8 +12,8 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 
 ## Next step
 Owner to follow the [release checklist](notes/release.md#owner-setup-before-the-first-tag).
-Sparkle key made and `SPARKLE_ED_PRIVATE_KEY` set (2026-12-17), backed up in 1Password. Left: TAP_TOKEN,
-going public (owner deferred), vulnerability reporting, tag v0.2.0.
+Sparkle key made, `SPARKLE_ED_PRIVATE_KEY` and `TAP_TOKEN` set, key backed up in 1Password (2026-12-17). Left:
+going public (owner deferred), then vulnerability reporting and tag v0.2.0 (owner: tag only once public).
 Ask before every push, secret, visibility change or tag.
 
 ## Open questions

@@ -18,7 +18,8 @@ https://github.com/RajThakar70/limit-lantern/releases/latest/download/appcast.xm
 ## Owner setup before the first tag
 
 Done 2026-12-17: step 1 (public key `ZFKzSNQL…` in `scripts/dmg.sh`, private key in the login
-keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkel-limit-lantern-app.key`).
+keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-limit-lantern-app.key`) and step 2 (`TAP_TOKEN` from the shared
+1Password item "GitHub Personal Access Token"). Next: steps 3–4 when the owner decides to go public; tag after that.
 
 1. Run `./scripts/test.sh` to fetch Sparkle. From the repo root run
    `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account limit-lantern`.
