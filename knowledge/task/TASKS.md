@@ -13,7 +13,6 @@ Finished work is in `git log`.
 - [ ] Review the private repo and its public notes, then make it public
 - [ ] First GitHub release with the DMG and its SHA-256 checksum
 - [ ] Prove a real Sparkle update between two published builds on a clean Mac or VM
-- [ ] CONTRIBUTING and issue templates
 - [ ] Turn on private vulnerability reporting; check the name for trademarks
 - [ ] Legal review of provider terms
 - [ ] Try installing the DMG in a clean macOS VM (Intel untested by decision)

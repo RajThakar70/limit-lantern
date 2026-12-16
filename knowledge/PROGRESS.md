@@ -7,10 +7,12 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 ## Now
 - Universal [release build](notes/release.md) with optional Sparkle and DMG checksum works locally.
 - Tag workflow and cask prepared locally. ZIP signing verified with a disposable test key.
+- Public docs and issue forms ready. Gitleaks found only two ignored Graphify cache hashes.
 - Claude, Codex and Antigravity show percent used. 53 Swift tests pass.
 
 ## Next step
-Finish public docs and issue forms, then scan history and the working tree.
+Owner to follow the [release checklist](notes/release.md#owner-setup-before-the-first-tag).
+Start with the limit-lantern Keychain account. The public key placeholder is empty.
 Ask before every push, secret, visibility change or tag.
 
 ## Open questions
@@ -18,4 +20,4 @@ Ask before every push, secret, visibility change or tag.
 - "Limit Lantern" trademarks and domain unchecked.
 
 ## Blocked
-Nothing.
+Publication and live update verification await the owner steps.
