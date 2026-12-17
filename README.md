@@ -1,3 +1,5 @@
+<img src="Resources/icon.png" width="128" alt="Limit Lantern icon">
+
 # Limit Lantern
 
 A macOS menu bar app that shows how much of your AI subscriptions you have used, when limits reset,
