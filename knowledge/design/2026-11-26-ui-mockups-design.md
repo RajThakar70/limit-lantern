@@ -1,3 +1,10 @@
+---
+type: design
+summary: Approved UI mock-ups, two dark themes, Dashboard limit row and chart mapping (built)
+updated: 2026-12-17
+status: built
+stage: S2
+---
 # Design mock-ups, round 3
 
 Open `mockups.html`. Option A (stacked cards), dark only. Two themes, chosen in a new Settings >
@@ -8,7 +15,7 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
 - Trend mark beside each percentage: ▲ rising, ▼ dropped, – unchanged. Neutral color; only ▲ turns
   warning color when the limit would fill before resetting.
 - Claude usage by product over time; donut on the first day.
-- Notifications tab in the Dashboard, with filters and an empty state.
+- Notifications tab in the Dashboard, with filters and an empty state (superseded: opens from the bell with no Dashboard tab; see [decisions](../decisions.md)).
 
 ## Mapping to Theme.swift
 - Scheme colors are the CSS variables at the top of `mockups.html`; names match `Theme.Colors`.
@@ -34,7 +41,7 @@ Theme tab: Warm dark (default) and Neon Dracula. Status: **approved and built**
   banked. Dark `surface` at 0.85.
 
 ## Building it (macOS 15)
-- Limits chart: `LineMark`; dashed series for the forecast; dotted `RuleMark` per `crosses` rule;
+- Limits chart: `LineMark`; dashed series for the forecast; dotted `RuleMark` per `crosses` rule (superseded: no alert rule lines on charts; see [decisions](../decisions.md));
   hover with `chartXSelection`. Product split: `LineMark`, donut with `SectorMark`.
 - Equal card heights: `Grid`, or the `fixedSize` trick in `DashboardView`.
 

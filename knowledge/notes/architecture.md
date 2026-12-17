@@ -1,7 +1,37 @@
+---
+type: note
+summary: Code map, build commands, local storage layout and data flow
+updated: 2026-12-17
+module: architecture
+---
 # Architecture
 
 Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/screenshots.sh`. Dev app `./scripts/run.sh` (LimitLantern-dev, ID `dev.llmusagetracker.app`), release `./scripts/dmg.sh`
 (Limit Lantern, ID `io.github.rajthakar70.limitlantern`), tests `./scripts/test.sh`. `scripts/bundle.sh` assembles the .app.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  Web["Claude and Codex web APIs"]:::input
+  CLI["Antigravity CLI (agy usage --json)"]:::input
+  Logs["Local CLI logs (opt-in)"]:::input
+  Sess["Session (ephemeral GETs, WebKit cookies)"]:::gate
+  Store["UsageStore (5m / 1m / 15m polling)"]:::ai
+  Hist["History, Forecast and Weekly"]:::ai
+  Rules["Alert rules and quiet hours"]:::gate
+  UI["Menu bar, Popover and Dashboard"]:::output
+  Alerts["Mac notifications and ntfy push"]:::output
+
+  Web --> Sess --> Store
+  CLI --> Store
+  Logs --> Store
+  Store --> Hist --> UI
+  Store --> Rules --> Alerts
+  Store --> UI
+```
+
+## Source map
 
 `Sources/LimitLantern/`
 
@@ -25,6 +55,8 @@ Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/s
 
 Views the popover and Dashboard draw take plain values (`...Content`), so they can be rendered with
 sample data. `UsageStore` can't be created in tests (notifications need the app bundle).
+
+## Storage and logging
 
 Stored on the Mac: sign-in cookies (WebKit data store; load it with `dataRecords` before reading),
 `~/Library/Application Support/<app name>/` (`history.json`, `shares.json`, `notifications.json`, `resets.json`), alert rules and flags

@@ -1,6 +1,13 @@
+---
+type: setup
+summary: Local DMG packaging, Sparkle/tap setup and GitHub Actions release checklist
+updated: 2026-12-17
+---
 # Releasing Limit Lantern
 
-## Local packaging
+## Steps
+
+### Local packaging
 
 Run `./scripts/dmg.sh` and then `Tests/release-bundle.sh` with the same environment.
 The script runs the Swift tests, builds arm64 and x86_64 separately and combines them into
@@ -15,11 +22,11 @@ The release script accepts `SPARKLE_PUBLIC_KEY`. An explicitly empty value omits
 and disables automatic checks and the popover button. Keyed builds check
 https://github.com/RajThakar70/limit-lantern/releases/latest/download/appcast.xml.
 
-## Owner setup before the first tag
+### Owner setup before the first tag
 
-Done 2026-12-17: step 1 (public key `ZFKzSNQL…` in `scripts/dmg.sh`, private key in the login
-keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-limit-lantern-app.key`) and step 2 (`TAP_TOKEN` from the shared
-1Password item "GitHub Personal Access Token"). Next: steps 3–4 when the owner decides to go public; tag after that.
+Done 2026-12-17: steps 1–4 completed (public key `ZFKzSNQL…` in `scripts/dmg.sh`, private key in the login
+keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-limit-lantern-app.key`;
+`TAP_TOKEN` from the shared 1Password item "GitHub Personal Access Token"; repo public, v0.2.0 and v0.2.1 released).
 
 1. Run `./scripts/test.sh` to fetch Sparkle. From the repo root run
    `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account limit-lantern`.
@@ -45,7 +52,7 @@ keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-l
    set its description and topics, then enable private vulnerability reporting with
    `gh api -X PUT repos/RajThakar70/limit-lantern/private-vulnerability-reporting`.
 
-## Each release
+### Each release
 
 Run `Tests/release-helpers.sh` with OpenSSL 3 or newer on PATH (Apple LibreSSL lacks Ed25519).
 Check `actionlint` and the local package. From current, pushed master tag a new commit,

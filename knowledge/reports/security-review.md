@@ -1,9 +1,17 @@
+---
+type: report
+summary: Manual security review of code, scripts, git history and storage (v0.1.0, updated 2026-12-17)
+updated: 2026-12-17
+date: 2026-11-26
+---
 # Security review (2026-11-26, version 0.1.0)
 
 Manual review of all code, scripts, git history and what the running dev app stored. Not covered:
 traffic inspection, a penetration test, legal terms.
 
-## Findings (none critical)
+## Findings (2026-11-26)
+
+None critical.
 
 **Update, 2026-12-17.** Findings 1, 2, 3 and 6 were fixed in November. Finding 4 is accepted
 again for ad-hoc Sparkle builds (see [decisions](../decisions.md)). Finding 5 remains. For 7,

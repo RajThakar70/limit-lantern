@@ -1,3 +1,9 @@
+---
+type: note
+summary: Provider endpoints, auth, Antigravity CLI parsing and local CLI logs
+updated: 2026-12-17
+module: providers
+---
 # Provider endpoints
 
 Spike notes, 2026-11-26. Sign-in in the app's `WKWebView` plus `URLSession` requests work for

@@ -1,3 +1,9 @@
+---
+type: note
+summary: Product scope, unofficial-API risks, distribution and phone/watch ideas
+updated: 2026-12-17
+module: product
+---
 # Product
 
 Shows how much of each AI subscription is used, when limits reset, which free resets are banked and
