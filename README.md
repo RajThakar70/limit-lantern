@@ -89,7 +89,7 @@ This starts **LimitLantern-dev** with separate sign-ins and updates disabled.
 ```
 
 Runs the tests and builds a universal DMG and checksum in `build/` for Apple Silicon and Intel.
-The local version defaults to `0.0.0`. See [release packaging](knowledge/notes/release.md).
+The local version defaults to `0.0.0`. See [release packaging](knowledge/setup/release.md).
 
 ## Phone alerts
 
@@ -107,7 +107,7 @@ test". Keep the topic private.
   running as you can probably read.
 - Phone alerts are off by default. If on, alert titles and text pass through the ntfy server.
 
-Read the [security review](knowledge/security-review.md) and
+Read the [security review](knowledge/reports/security-review.md) and
 [report vulnerabilities privately](SECURITY.md).
 
 [Report a bug](https://github.com/RajThakar70/limit-lantern/issues/new?template=bug_report.yml) ·
@@ -122,7 +122,7 @@ Read the [security review](knowledge/security-review.md) and
 
 The pictures above are drawn from made-up data by `./scripts/screenshots.sh`.
 
-How the code is laid out: [knowledge/architecture.md](knowledge/architecture.md). All project notes:
+How the code is laid out: [knowledge/notes/architecture.md](knowledge/notes/architecture.md). All project notes:
 [knowledge/](knowledge/INDEX.md).
 
 ## License
