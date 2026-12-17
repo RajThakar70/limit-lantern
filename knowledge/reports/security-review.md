@@ -19,6 +19,17 @@ the [release process](../setup/release.md) adds a DMG checksum and signed ZIP up
 can detect corruption but does not authenticate the first download. The review below predates Sparkle.
 Keychain storage for 5 was tested 2026-11-28 and rejected for now (design spec, archived locally).
 
+## Finding status (2026-12-17)
+
+| Status | Findings |
+|---|---|
+| Fixed | 4 |
+| Accepted (ad-hoc Sparkle) | 1 |
+| Mitigated (checksum and Sparkle) | 1 |
+| Open (WebKit cookies) | 1 |
+
+## Detailed findings (2026-11-26)
+
 | # | Severity | Finding (as found) | Fix |
 |---|---|---|---|
 | 1 | Medium | `URLSession.shared` caches responses in `~/Library/Caches/<bundle id>/Cache.db`. Provider usage replies are there, including one with the account email; the ntfy reply too. The Codex access token was not found, but only server headers prevent that. Sign out leaves the cache. | Use an ephemeral session with no cache; clear the existing cache once |

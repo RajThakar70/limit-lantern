@@ -12,6 +12,15 @@ CONFIRMED = called from a signed-in browser. DOCS = CodexBar's docs only, not ca
 
 Never call redeem/consume endpoints: the app is read-only.
 
+## Supported providers
+
+| Provider | Source | Auth | Status |
+|---|---|---|---|
+| Claude | claude.ai web endpoints | WebKit session cookies | Active |
+| Codex | chatgpt.com backend endpoints | Session cookie plus Bearer token | Active |
+| Antigravity | Local agy CLI JSON output | Local agy sign-in | Active |
+| Cursor | cursor.com web endpoint | WebKit session cookies | Hidden (code kept) |
+
 ## Codex (chatgpt.com), CONFIRMED on Plus
 
 Auth: the session cookie alone gets **401**. First `GET /api/auth/session` (cookie), take

@@ -1,0 +1,25 @@
+{
+  "sections": [
+    {
+      "place": "overview",
+      "template": "donut",
+      "title": "Security review findings (7 total)",
+      "source": "reports/security-review.md#Finding status (2026-12-17)",
+      "options": {}
+    },
+    {
+      "place": "overview",
+      "template": "table",
+      "title": "Providers",
+      "source": "notes/providers.md#Supported providers",
+      "options": {}
+    },
+    {
+      "place": "docs",
+      "template": "mermaid",
+      "title": "Limit Lantern data flow",
+      "source": "notes/architecture.md#Data flow",
+      "options": {}
+    }
+  ]
+}
