@@ -10,7 +10,6 @@ Finished work is in `git log`.
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
 ### Public release (open source, direct download)
-- [ ] Prove a real Sparkle update between two published builds on a clean Mac or VM
 - [ ] Check the name "Limit Lantern" for trademarks
 - [ ] Legal review of provider terms
 - [ ] Try installing the DMG in a clean macOS VM (Intel untested by decision)

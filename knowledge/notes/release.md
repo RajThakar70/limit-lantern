@@ -59,3 +59,8 @@ the release live, so use the **published ZIP** checksum when repairing the cask.
 Check the [latest release](https://github.com/RajThakar70/limit-lantern/releases/latest),
 feed and tap commit for `Casks/limit-lantern.rb`. On a clean Mac or VM, install from the DMG,
 use Open Anyway, then publish a higher build and verify Check for Updates… installs and relaunches it.
+
+Verified 2026-12-17 in a clean macOS 26 arm64 VM (tart `macos-tahoe-base`): `brew trust` + `brew install`
+put v0.2.0 in /Applications and it ran; with automatic updates on, quitting v0.2.0 installed v0.2.1
+(build 38) silently, the signature verified and the app relaunched. Not covered: that image disables
+Gatekeeper, so the Open Anyway prompt is still untested.
