@@ -8,7 +8,7 @@ Swift package (no .xcodeproj), macOS 15+, SwiftUI. README pictures: `./scripts/s
 | File | Does |
 |---|---|
 | `App.swift` | Scenes, Dock click, menu bar label |
-| `Updater.swift` | Sparkle checks and [release packaging](notes/release.md) |
+| `Updater.swift` | Sparkle checks and [release packaging](../setup/release.md) |
 | `Models.swift` | `ProviderID`, `UsageSnapshot`, `UsageWindow`, `FreeReset` |
 | `Providers/` | Fetch and parse, one file per provider |
 | `Providers/Antigravity.swift` | Locate agy, run its usage command and parse quota windows |

@@ -10,12 +10,12 @@
 ## Per module
 | File | Read when |
 |---|---|
-| [architecture.md](architecture.md) | Before changing code: where things are, how to run |
+| [notes/architecture.md](notes/architecture.md) | Before changing code: where things are, how to run |
 | [decisions.md](decisions.md) | Before changing behaviour someone chose |
-| [notes/release.md](notes/release.md) | Building, signing, publishing and testing updates |
+| [setup/release.md](setup/release.md) | Building, signing, publishing and testing updates |
 | [notes/providers.md](notes/providers.md) | Touching provider requests or parsing |
-| [design/README.md](design/README.md) | UI work: mock-ups (`design/mockups.html`) and how to build them |
-| [product.md](product.md) | Scope, limits, release and legal risk |
+| [design/2026-11-26-ui-mockups-design.md](design/2026-11-26-ui-mockups-design.md) | UI work: mock-ups (`design/mockups.html`) and how to build them |
+| [notes/product.md](notes/product.md) | Scope, limits, release and legal risk |
 | [fixtures/](fixtures/) | Sample responses used by tests |
 | [task/TASKS.md](task/TASKS.md) | Choosing what to do |
 
@@ -27,7 +27,7 @@
 ## Reports
 | File | Read when |
 |---|---|
-| [security-review.md](security-review.md) | Before sharing, or touching sign-in, requests or signing |
+| [reports/security-review.md](reports/security-review.md) | Before sharing, or touching sign-in, requests or signing |
 
 ## Archive
 `archive/` is local only (git-ignored on purpose: the public repo leaves it out). Old progress logs,

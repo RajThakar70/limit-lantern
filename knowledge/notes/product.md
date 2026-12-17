@@ -9,7 +9,7 @@ Inspiration: https://amirhayek.dev/ClaudeUsage/
 - Consumer terms restrict automated access, so a public release needs legal review.
 - Mitigations: read-only, gentle polling, everything local, no telemetry, remote kill switch,
   clear disclosure, remove a provider if asked.
-- Distribution: free universal ZIP and DMG, plus a Homebrew cask. See [release notes](notes/release.md).
+- Distribution: free universal ZIP and DMG, plus a Homebrew cask. See [release notes](../setup/release.md).
 
 ## Phone and watch (idea, not decided)
 - Free: the Mac posts alerts to a push service (ntfy: free, open source, self-hostable). The watch

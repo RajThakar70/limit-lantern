@@ -6,8 +6,8 @@ traffic inspection, a penetration test, legal terms.
 ## Findings (none critical)
 
 **Update, 2026-12-17.** Findings 1, 2, 3 and 6 were fixed in November. Finding 4 is accepted
-again for ad-hoc Sparkle builds (see [decisions](decisions.md)). Finding 5 remains. For 7,
-the [release process](notes/release.md) adds a DMG checksum and signed ZIP updates. The checksum
+again for ad-hoc Sparkle builds (see [decisions](../decisions.md)). Finding 5 remains. For 7,
+the [release process](../setup/release.md) adds a DMG checksum and signed ZIP updates. The checksum
 can detect corruption but does not authenticate the first download. The review below predates Sparkle.
 Keychain storage for 5 was tested 2026-11-28 and rejected for now (design spec, archived locally).
 

@@ -25,4 +25,4 @@ cd limit-lantern
 TEST, CONFIG. The release notes are built from these subjects.
 
 ## Releasing (maintainer)
-Follow the [release checklist](knowledge/notes/release.md) before pushing a `vX.Y.Z` tag on `master`.
+Follow the [release checklist](knowledge/setup/release.md) before pushing a `vX.Y.Z` tag on `master`.
