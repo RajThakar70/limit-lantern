@@ -27,15 +27,17 @@ struct TokenTiles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Grid(horizontalSpacing: Theme.Spacing.l, verticalSpacing: Theme.Spacing.l) {
-                GridRow {
-                    tile(summary.tokensToday.formatted(.number.notation(.compactName)), "Tokens today")
-                    tile(money(summary.costToday), "API value today")
-                }
-                GridRow {
-                    tile(money(summary.cost30), "API value, 30 days",
-                         note: monthly.map { "on a \(money($0)) a month plan" })
-                    tile(summary.cacheShare.formatted(.percent.precision(.fractionLength(0))), "Input from cache")
+            let tiles = [tile(summary.tokensToday.formatted(.number.notation(.compactName)), "Tokens today"),
+                         tile(money(summary.costToday), "API value today"),
+                         tile(money(summary.cost30), "API value, 30 days",
+                              note: monthly.map { "on a \(money($0)) a month plan" }),
+                         tile(summary.cacheShare.formatted(.percent.precision(.fractionLength(0))), "Input from cache")]
+            // One row when the window is wide enough, else two.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: Theme.Spacing.l) { ForEach(tiles.indices, id: \.self) { tiles[$0] } }
+                Grid(horizontalSpacing: Theme.Spacing.l, verticalSpacing: Theme.Spacing.l) {
+                    GridRow { tiles[0]; tiles[1] }
+                    GridRow { tiles[2]; tiles[3] }
                 }
             }
             Text("What these sessions on this Mac would cost at API prices, not what you pay."
@@ -48,13 +50,13 @@ struct TokenTiles: View {
         value.formatted(.currency(code: "USD").precision(.fractionLength(value < 10 ? 2 : 0)))
     }
 
-    private func tile(_ value: String, _ name: String, note: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func tile(_ value: String, _ name: String, note: String? = nil) -> AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 2) {
             Text(value).font(Theme.Fonts.percent).monospacedDigit()
             Text(name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             if let note { Text(note).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: Theme.Spacing.xl)
+        .frame(minWidth: 150, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .card(padding: Theme.Spacing.xl))
     }
 }

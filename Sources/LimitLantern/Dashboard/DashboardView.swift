@@ -93,15 +93,13 @@ struct DashboardContent: View {
             }
             Spacer()
             UpdatedLabel(date: snapshots.values.map(\.fetchedAt).min(), isRefreshing: isRefreshing)
-            Button(action: refresh) { Image(systemName: "arrow.clockwise") }
+            Button(action: refresh) { Image(systemName: "arrow.clockwise").toolbarIcon() }
                 .disabled(isRefreshing)
                 .help("Refresh now").accessibilityLabel("Refresh now")
-                .padding(.horizontal, Theme.Spacing.m)
+                .padding(.leading, Theme.Spacing.m)
             NotificationBell(unread: hasUnread) { selected = Self.notificationsTab }
-                .padding(Theme.Spacing.s)
-                .background(selected == Self.notificationsTab ? Theme.Colors.accent.opacity(0.25) : .clear,
-                            in: .rect(cornerRadius: 6))
-            Button(action: openSettings) { Image(systemName: "gearshape") }
+                .toolbarIcon(selected: selected == Self.notificationsTab)
+            Button(action: openSettings) { Image(systemName: "gearshape").toolbarIcon() }
                 .help("Settings").accessibilityLabel("Settings")
         }
         .buttonStyle(.plain)
@@ -123,5 +121,16 @@ struct DashboardContent: View {
             .contentShape(.rect)
         }
         .accessibilityAddTraits(selected == value ? .isSelected : [])
+    }
+}
+
+private extension View {
+    /// Toolbar icons: one size and colour, the same square, raised while their page is shown.
+    func toolbarIcon(selected: Bool = false) -> some View {
+        font(.system(size: 13, weight: .medium))
+            .foregroundStyle(selected ? Theme.Colors.text : Theme.Colors.dim)
+            .frame(width: 26, height: 26)
+            .background(selected ? Theme.Colors.raised : .clear, in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
     }
 }

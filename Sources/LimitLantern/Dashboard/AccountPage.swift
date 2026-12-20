@@ -23,9 +23,11 @@ struct AccountPage: View {
                 if let summary = TokenSummary.make(tokens, now: .now) {
                     TokenTiles(summary: summary, monthly: Pricing.monthly(id, plan: snapshot.plan))
                 }
-                charts(snapshot)
-                activity(snapshot)
-                if let week { thisWeek(week) }
+                LimitsChart(id: id, windows: snapshot.windows, samples: samples, forecasts: forecasts)
+                    .card(padding: Theme.Spacing.xl)
+                breakdowns(snapshot)
+                if let week { thisWeek(week, peaks: snapshot.windows.contains { $0.name.hasSuffix("-hour") }
+                                                ? Activity.sessionPeaks(samples, limit: 5) : []) }
                 if !tokens.isEmpty { TokenUsageChart(records: tokens).card(padding: Theme.Spacing.xl) }
             } else {
                 signedOut
@@ -80,15 +82,13 @@ struct AccountPage: View {
         .buttonStyle(.plain)
     }
 
-    /// The history chart with one split beside it: models half and half, else products at 30%.
-    private func charts(_ snapshot: UsageSnapshot) -> some View {
-        SplitRow(fraction: snapshot.daily.isEmpty ? 0.7 : 0.5) {
-            LimitsChart(id: id, windows: snapshot.windows, samples: samples, forecasts: forecasts)
-                .card(padding: Theme.Spacing.xl)
-            if !snapshot.daily.isEmpty {
-                ModelUse(days: snapshot.daily).card(padding: Theme.Spacing.xl)
-            } else if !snapshot.breakdown.isEmpty {
-                productSplit(snapshot)
+    /// Models (Codex) and products side by side; either one alone takes the row.
+    @ViewBuilder
+    private func breakdowns(_ snapshot: UsageSnapshot) -> some View {
+        if !snapshot.daily.isEmpty || !snapshot.breakdown.isEmpty {
+            SplitRow(fraction: 0.5) {
+                if !snapshot.daily.isEmpty { ModelUse(days: snapshot.daily).card(padding: Theme.Spacing.xl) }
+                if !snapshot.breakdown.isEmpty { productSplit(snapshot) }
             }
         }
     }
@@ -97,7 +97,7 @@ struct AccountPage: View {
         ProductSplit(current: snapshot.breakdown, shares: shares).card(padding: Theme.Spacing.xl)
     }
 
-    private func thisWeek(_ week: WeekSummary) -> some View {
+    private func thisWeek(_ week: WeekSummary, peaks: [Double]) -> some View {
         var figures = [("Highest weekly", week.peakWeekly.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"),
                        ("Reached 90%", "\(week.timesNearlyFull)×"),
                        ("Active days", "\(week.activeDays) of 7")]
@@ -105,11 +105,26 @@ struct AccountPage: View {
         if week.resetsExpired > 0 { figures.append(("Resets expired", "\(week.resetsExpired)")) }
         return VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             Text("This week").font(Theme.Fonts.title)
-            HStack(alignment: .top, spacing: Theme.Spacing.xl) {
+            HStack(alignment: .bottom, spacing: Theme.Spacing.xl) {
                 ForEach(figures, id: \.0) { name, value in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(value).font(Theme.Fonts.percent).monospacedDigit()
                         Text(name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if !peaks.isEmpty {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+                        HStack(alignment: .bottom, spacing: 5) {
+                            ForEach(peaks.indices, id: \.self) { index in
+                                UnevenRoundedRectangle(topLeadingRadius: 3, topTrailingRadius: 3)
+                                    .fill(Theme.Colors.usage(peaks[index], of: id))
+                                    .frame(width: 12, height: max(3, 30 * min(peaks[index], 1)))
+                                    .help("Peak \(Int((peaks[index] * 100).rounded()))%")
+                            }
+                        }
+                        .frame(height: 30, alignment: .bottom)
+                        Text("Last \(peaks.count) session peaks").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -121,43 +136,23 @@ struct AccountPage: View {
     }
 
     private func limits(_ snapshot: UsageSnapshot) -> some View {
-        VStack(spacing: Theme.Spacing.l) {
+        // Two or three a row; Antigravity's four wrap to two rows.
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.l, alignment: .top),
+                                 count: snapshot.windows.count == 3 ? 3 : 2), spacing: Theme.Spacing.l) {
             ForEach(snapshot.windows, id: \.name) { window in
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    LimitRow(provider: id, window: window, trend: trends[window.name] ?? .flat,
-                             willFill: forecasts[window.name]?.fullAt != nil,
-                             freeResets: snapshot.freeResets.count, now: .now)
+                    LimitColumn(provider: id, window: window, trend: trends[window.name] ?? .flat,
+                                willFill: forecasts[window.name]?.fullAt != nil, now: .now)
                     if let forecast = forecasts[window.name] {
                         Text(forecast.rate(window.name) + (forecast.warning.map { " · \($0)" } ?? ""))
                             .font(Theme.Fonts.caption)
                             .foregroundStyle(forecast.fullAt == nil ? Theme.Colors.dim : Theme.Colors.warning)
                     }
                 }
-                .card()
-            }
-        }
-    }
-
-    private func activity(_ snapshot: UsageSnapshot) -> some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.l) {
-            ActivityGrid(id: id, use: dailyUse(snapshot), fromProvider: !snapshot.daily.isEmpty)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .card(padding: Theme.Spacing.xl)
-            if snapshot.windows.contains(where: { $0.name.hasSuffix("-hour") }) {
-                SessionPeaks(id: id, peaks: Activity.sessionPeaks(samples)).card(padding: Theme.Spacing.xl)
             }
-            // Where models already sit beside the chart, products go here.
-            if !snapshot.daily.isEmpty, !snapshot.breakdown.isEmpty { productSplit(snapshot) }
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Codex sends daily figures; for the others they come from Limit Lantern's own history.
-    private func dailyUse(_ snapshot: UsageSnapshot) -> [Date: Double] {
-        guard !snapshot.daily.isEmpty else { return Activity.dailyUse(samples) }
-        var days: [Date: Double] = [:]
-        for use in snapshot.daily {
-            days[Calendar.current.startOfDay(for: use.day), default: 0] += use.value / 100
-        }
-        return days
-    }
 }

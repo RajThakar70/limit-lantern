@@ -48,7 +48,7 @@ flowchart LR
 | `Notifications/` | `AlertSettings` (user rules), `Rules` (pure), `Notifier`, `PhonePush` (ntfy), `Samples` |
 | `PopoverView.swift`, `Dashboard/`, `Settings/`, `Components.swift` | UI |
 | `NotificationBell.swift`, `Dashboard/ChartHover.swift`, `Dashboard/SplitRow.swift` | Unread bell; chart popups; 70/30 row |
-| `Activity.swift`, `JSONFile.swift` | Trend, daily use, sessions, product records; JSON storage |
+| `Activity.swift`, `JSONFile.swift` | Trend, session peaks, product records; JSON storage |
 | `MenuBarIcon.swift`, `ProviderIcon.swift` | Menu bar image and which account; provider app icons |
 | `Weekly.swift`, `Tokens.swift`, `Power.swift` | Weekly summary and reset records; local log reader; battery |
 | `Pricing.swift`, `Dashboard/TokenTiles.swift` | API prices per model and plan; token and API-value tiles ([design](../design/2026-12-20-dashboard-tokens-cost-design.md)) |

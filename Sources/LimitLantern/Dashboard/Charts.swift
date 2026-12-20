@@ -137,65 +137,6 @@ struct LimitsChart: View {
     }
 }
 
-/// The last 30 days, one cell each, darker for more use.
-struct ActivityGrid: View {
-    let id: ProviderID
-    let use: [Date: Double]
-    let fromProvider: Bool
-
-    var body: some View {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        let days = (0..<30).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
-        let most = max(use.values.max() ?? 0, 0.0001)
-
-        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Text("Activity").font(Theme.Fonts.title)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 10), spacing: 3) {
-                ForEach(days, id: \.self) { day in
-                    let value = use[day] ?? 0
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(value > 0 ? Theme.Colors.provider(id).opacity(0.25 + 0.75 * value / most)
-                              : Theme.Colors.raised.opacity(0.5))
-                        .aspectRatio(1, contentMode: .fit)
-                        .help("\(shortDay(day)): \(value > 0 ? "\(Int((value * 100).rounded()))%" : "no use recorded")")
-                }
-            }
-            HStack { Text("30 days ago"); Spacer(); Text("Today") }
-                .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
-            Text((fromProvider ? "From \(id.name)." : "Recorded while Limit Lantern runs.") + " Darker = more use.")
-                .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
-        }
-    }
-}
-
-struct SessionPeaks: View {
-    let id: ProviderID
-    let peaks: [Double]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Text("5-hour sessions").font(Theme.Fonts.title)
-            if peaks.isEmpty {
-                Text("No sessions recorded yet.").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
-            } else {
-                HStack(alignment: .bottom, spacing: 3) {
-                    ForEach(peaks.indices, id: \.self) { index in
-                        UnevenRoundedRectangle(topLeadingRadius: 3, topTrailingRadius: 3)
-                            .fill(Theme.Colors.usage(peaks[index], of: id))
-                            .frame(maxWidth: 24)
-                            .frame(height: max(3, 90 * min(peaks[index], 1)))
-                            .help("Peak \(Int((peaks[index] * 100).rounded()))%")
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 90, alignment: .bottomLeading)
-                Text("Peak of each of the last \(peaks.count) sessions")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
-            }
-        }
-    }
-}
-
 /// A trend line per product once there are two days of records; a donut until then.
 struct ProductSplit: View {
     let current: [Share]
@@ -210,17 +151,17 @@ struct ProductSplit: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             Text("Usage by product").font(Theme.Fonts.title)
             if recordedDays < 2 {
-                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                HStack(spacing: Theme.Spacing.xl) {
                     Chart(current, id: \.name) { share in
                         SectorMark(angle: .value("Share", share.percent), innerRadius: .ratio(0.65), angularInset: 1)
                             .foregroundStyle(by: .value("Product", share.name))
                     }
                     .chartForegroundStyleScale(domain: names, range: colors)
                     .chartLegend(.hidden)
-                    .frame(height: 130)
-                    .frame(maxWidth: .infinity)
+                    .frame(width: 130, height: 130)
                     legend
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 note("The trend appears from the second day recorded.")
             } else {
                 Chart {
@@ -284,20 +225,25 @@ struct ModelUse: View {
     @State private var hovered: Date?
 
     var body: some View {
-        let models = Array(Set(days.map(\.model))).sorted()
+        let used = days.filter { $0.value > 0 }      // models with no use stay off the legend
+        let models = Array(Set(used.map(\.model))).sorted()
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             Text("Daily use by model").font(Theme.Fonts.title)
-            Text("Last 30 days").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            Text("Last 30 days, % of the day's use").font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             Chart {
-                ForEach(days.indices, id: \.self) { index in
-                    BarMark(x: .value("Day", days[index].day, unit: .day), y: .value("Percent", days[index].value))
-                        .foregroundStyle(by: .value("Model", days[index].model))
+                ForEach(used.indices, id: \.self) { index in
+                    LineMark(x: .value("Day", used[index].day, unit: .day), y: .value("Percent", used[index].value),
+                             series: .value("Model", used[index].model))
+                        .foregroundStyle(by: .value("Model", used[index].model))
+                    PointMark(x: .value("Day", used[index].day, unit: .day), y: .value("Percent", used[index].value))
+                        .foregroundStyle(by: .value("Model", used[index].model))
+                        .symbolSize(20)
                 }
                 if let day = hovered.map(Calendar.current.startOfDay(for:)) {
-                    let used = days.filter { Calendar.current.startOfDay(for: $0.day) == day }
-                    if !used.isEmpty {
+                    let onDay = used.filter { Calendar.current.startOfDay(for: $0.day) == day }
+                    if !onDay.isEmpty {
                         hairLine(at: day.addingTimeInterval(43_200)) {
-                            ChartTooltip(title: shortDay(day), rows: used.map { use in
+                            ChartTooltip(title: shortDay(day), rows: onDay.map { use in
                                 (Theme.Colors.series(models.firstIndex(of: use.model) ?? 0),
                                  "\(use.model) \(Int(use.value))%")
                             })

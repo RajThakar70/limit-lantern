@@ -31,18 +31,6 @@ enum Activity {
         return current > series[index].used ? .up : .down
     }
 
-    /// How much of the weekly or monthly limit was used on each day (0...1).
-    static func dailyUse(_ samples: [Sample], calendar: Calendar = .current) -> [Date: Double] {
-        let series = samples.filter { $0.window == "Weekly" || $0.window == "Monthly" }
-        var days: [Date: Double] = [:]
-        for (before, after) in zip(series, series.dropFirst()) {
-            // A drop is a reset: what shows afterwards was used since.
-            let added = after.used >= before.used ? after.used - before.used : after.used
-            if added > 0 { days[calendar.startOfDay(for: after.time), default: 0] += added }
-        }
-        return days
-    }
-
     /// The highest point of each 5-hour session, oldest first. A drop starts a new session.
     static func sessionPeaks(_ samples: [Sample], limit: Int = 14) -> [Double] {
         var peaks: [Double] = []

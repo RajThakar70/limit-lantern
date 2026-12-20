@@ -40,6 +40,15 @@ Claude Fable 5.2 8 / 0.20 / 40, Opus 5.5 4 / 0.20 / 20, Sonnet 5.5 2 / 0.10 / 10
 Haiku 5.5 0.10 / 0.01 / 0.50 (claude-api reference); GPT-6.3 Astra 8 / 0.40 / 40, GPT-6.2 Sol 2 / 0.10 / 10,
 GPT-6 Luna 0.10 / 0.01 / 0.50 (developers.openai.com/api/docs/pricing).
 
+## Layout (owner approved a mockup, 2026-12-20)
+Account tab, top to bottom: header; free-reset banner; limits side by side (`LimitColumn`, 2 or 3 a row; the
+forecast line under each); token tiles in one row (two rows when narrow); All limits chart full width;
+Daily use by model (lines with dots, unused models hidden) beside Usage by product (donut with the legend
+beside it); This week with the last 5 session peaks in the same card; Tokens on this Mac.
+Removed: the Activity grid (said nothing the charts don't), the separate 5-hour sessions card, and the
+full-width limit row with its pace marker (the forecast line still says when a limit fills at this pace).
+Toolbar icons share one size, colour and square; the bell is raised while Notifications is open.
+
 ## Non-goals
 claude.ai chats and Antigravity (no local logs); context-window fill per session; editable prices.
 
