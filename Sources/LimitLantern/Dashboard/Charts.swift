@@ -30,8 +30,10 @@ struct LimitsChart: View {
     var body: some View {
         let now = Date.now
         let start = now.addingTimeInterval(-range.seconds)
-        let visible = samples.filter { $0.time >= start }
-        let names = windows.isEmpty ? Array(Set(visible.map(\.window))).sorted() : windows.map(\.name)
+        let recent = samples.filter { $0.time >= start }
+        let names = windows.isEmpty ? Array(Set(recent.map(\.window))).sorted() : windows.map(\.name)
+        // Samples of a renamed or gone limit are outside the color scale, which crashes Charts.
+        let visible = recent.filter { names.contains($0.window) }
         let colors = names.indices.map { $0 == 0 ? Theme.Colors.provider(id) : Theme.Colors.accent }
         var points = visible.map { Point(time: $0.time, used: $0.used, series: $0.window, projected: false) }
         var end = now
