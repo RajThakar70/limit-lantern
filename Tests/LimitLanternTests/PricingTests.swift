@@ -14,6 +14,7 @@ private func million(_ model: String) -> TokenRecord {
     #expect(Pricing.cost(million("gpt-6.2-sol")) == 2 + 0.10 + 10)
     #expect(Pricing.cost(million("opus")) == nil)
     #expect(Pricing.cost(million("gpt-9")) == nil)
+    #expect(Pricing.cost(million("gpt-6.2-sol-mini")) == nil)      // a variant is not its parent model
     #expect(Pricing.monthly(.claude, plan: "Max 5x") == 100)
     #expect(Pricing.monthly(.codex, plan: "Pro") == 200)
     #expect(Pricing.monthly(.claude, plan: "Max") == nil)

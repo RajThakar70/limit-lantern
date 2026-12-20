@@ -13,12 +13,9 @@ enum Pricing {
         "gpt-6.2-sol": (2, 0.10, 10),
         "gpt-6-luna": (0.10, 0.01, 0.50),
     ]
-    // Longest first, so "claude-sonnet-5" never takes "claude-sonnet-5-5"'s price.
-    private static let names = perMillion.keys.sorted { $0.count > $1.count }
-
-    /// Nil when the model has no listed price: it is never guessed.
+    /// Nil when the model has no listed price: it is never guessed. Only a date suffix is dropped.
     static func cost(_ record: TokenRecord) -> Double? {
-        guard let name = names.first(where: { record.model.hasPrefix($0) }), let price = perMillion[name] else { return nil }
+        guard let price = perMillion[record.model.replacing(/-20\d{6}$/, with: "")] else { return nil }
         // shortcut: Claude's input includes cache writes, priced at the input rate (writes cost 25% more); split them if exact cost matters.
         return Double(record.input) / 1e6 * price.input + Double(record.cached) / 1e6 * price.cached
             + Double(record.output) / 1e6 * price.output
