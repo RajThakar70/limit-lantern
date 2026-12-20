@@ -9,7 +9,7 @@ updated: 2026-12-17
 Finished work is in `git log`. Future ideas are in [backlog](../plan/backlog.md).
 
 ## 2026-11-28
-- [ ] Watch for a false "Sign-in expired"; the cause was never reproduced [S5]
+- [x] False "Sign-in expired": web token refused on wham/usage; falls back to ~/.codex/auth.json [S5]
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered [S5]
 - [ ] Check the name "Limit Lantern" for trademarks [S8]
 - [ ] Legal review of provider terms [S8]
