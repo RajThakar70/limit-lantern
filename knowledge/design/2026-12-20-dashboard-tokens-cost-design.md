@@ -46,7 +46,8 @@ forecast line under each); token tiles in one row (the window is never narrow en
 Daily use by model (lines with dots, unused models hidden) beside Usage by product (donut with the legend
 beside it); This week with the last 5 session peaks in the same card; Tokens on this Mac.
 Removed: the Activity grid (said nothing the charts don't), the separate 5-hour sessions card, and the
-full-width limit row with its pace marker (the forecast line still says when a limit fills at this pace).
+full-width limit row. Each Dashboard limit bar keeps the white pace tick at the share of the window's time
+gone (fill past it = using faster than evenly); the popover bars have none.
 Toolbar icons share one size, colour and square; the bell is raised while Notifications is open.
 
 ## Non-goals

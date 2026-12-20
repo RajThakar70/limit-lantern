@@ -111,13 +111,25 @@ struct TrendMark: View {
     }
 }
 
-/// One limit in the popover: name, big "% used" with trend, thin bar, countdown.
+/// The window's full length, from its name; nil when unknown.
+func windowLength(_ name: String) -> TimeInterval? {
+    name.contains("5-hour") ? 18_000 : name.contains("Weekly") ? 604_800 : nil
+}
+
+/// Share of the window's time still to come, 0...1; nil when the reset or the length is unknown.
+func paceFraction(_ window: UsageWindow, now: Date) -> Double? {
+    guard let resetsAt = window.resetsAt, let length = windowLength(window.name) else { return nil }
+    return min(max(resetsAt.timeIntervalSince(now) / length, 0), 1)
+}
+
+/// One limit: name, big "% used" with trend, thin bar, countdown. The Dashboard adds the pace tick.
 struct LimitColumn: View {
     let provider: ProviderID
     let window: UsageWindow
     let trend: Trend
     let willFill: Bool
     let now: Date
+    var showsPace = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
@@ -128,7 +140,8 @@ struct LimitColumn: View {
                     .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
                 TrendMark(trend: trend, willFill: willFill)
             }
-            UsageBar(fraction: window.usedFraction ?? 0, provider: provider, height: 8)
+            UsageBar(fraction: window.usedFraction ?? 0, provider: provider, height: 8,
+                     pace: showsPace ? paceFraction(window, now: now).map { 1 - $0 } : nil)
             if let resetsAt = window.resetsAt {
                 Text("Resets in \(countdownText(to: resetsAt, now: now))")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
@@ -143,10 +156,13 @@ struct UsageBar: View {
     let fraction: Double
     let provider: ProviderID
     let height: CGFloat
+    /// Share of the window's time gone; fill past this tick = using faster than evenly.
+    var pace: Double? = nil
 
     var body: some View {
         let color = Theme.Colors.provider(provider)
         GeometryReader { geometry in
+            let width = geometry.size.width
             ZStack(alignment: .leading) {
                 Capsule().fill(color.opacity(0.2))
                 if fraction > 0 {
@@ -154,6 +170,12 @@ struct UsageBar: View {
                     Capsule().fill(color)
                         .frame(width: max(height, geometry.size.width * min(fraction, 1)))
                         .shadow(color: Theme.glow(color), radius: 4)
+                }
+                if let pace {
+                    Capsule().fill(.white)
+                        .frame(width: 2, height: height + 4)
+                        .offset(x: min(max(width * pace - 1, 0), width - 2))
+                        .accessibilityHidden(true)
                 }
             }
         }
