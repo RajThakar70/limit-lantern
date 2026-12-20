@@ -26,8 +26,11 @@ struct AccountPage: View {
                 LimitsChart(id: id, windows: snapshot.windows, samples: samples, forecasts: forecasts)
                     .card(padding: Theme.Spacing.xl)
                 breakdowns(snapshot)
-                if let week { thisWeek(week, peaks: snapshot.windows.contains { $0.name.hasSuffix("-hour") }
-                                                ? Activity.sessionPeaks(samples, limit: 5) : []) }
+                if let week {
+                    // One 5-hour limit's samples: Antigravity's two would mix their sessions.
+                    let hour = snapshot.windows.first { $0.name.hasSuffix("-hour") }?.name
+                    thisWeek(week, peaks: hour.map { name in Activity.sessionPeaks(samples.filter { $0.window == name }, limit: 5) } ?? [])
+                }
                 if !tokens.isEmpty { TokenUsageChart(records: tokens).card(padding: Theme.Spacing.xl) }
             } else {
                 signedOut
@@ -136,9 +139,9 @@ struct AccountPage: View {
     }
 
     private func limits(_ snapshot: UsageSnapshot) -> some View {
-        // Two or three a row; Antigravity's four wrap to two rows.
+        // One row of up to three; Antigravity's four wrap to two rows of two.
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.l, alignment: .top),
-                                 count: snapshot.windows.count == 3 ? 3 : 2), spacing: Theme.Spacing.l) {
+                                 count: min(snapshot.windows.count == 4 ? 2 : snapshot.windows.count, 3)), spacing: Theme.Spacing.l) {
             ForEach(snapshot.windows, id: \.name) { window in
                 VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     LimitColumn(provider: id, window: window, trend: trends[window.name] ?? .flat,
