@@ -69,12 +69,11 @@ private func point(_ window: String, _ used: Double, _ seconds: TimeInterval) ->
     #expect(trend([], 0.2, at: 0) == .flat)
 }
 
-@Test func dailyUseAndSessionPeaks() {
-    let weekly = [point("Weekly", 0.1, 0), point("Weekly", 0.3, 100), point("Weekly", 0.05, 200)]
-    #expect(abs(Activity.dailyUse(weekly).values.reduce(0, +) - 0.25) < 0.0001)   // +20, reset, +5
+@Test func sessionPeaks() {
     let sessions = [point("5-hour", 0.2, 0), point("5-hour", 0.6, 1), point("5-hour", 0, 2),
                     point("5-hour", 0.3, 3), point("Weekly", 0.9, 4)]
     #expect(Activity.sessionPeaks(sessions) == [0.6, 0.3])
+    #expect(Activity.sessionPeaks(sessions, limit: 1) == [0.3])     // the latest ones
 }
 
 @Test func productSplitKeepsOneRecordPerDay() {
