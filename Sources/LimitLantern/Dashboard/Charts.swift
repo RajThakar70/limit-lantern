@@ -282,12 +282,16 @@ struct TokenUsageChart: View {
 
     var body: some View {
         let calendar = Calendar.current
-        let bars = Dictionary(grouping: records) { "\(calendar.startOfDay(for: $0.time).timeIntervalSince1970)|\($0.model)" }
-            .values.map { group in
-                Bar(day: calendar.startOfDay(for: group[0].time), model: group[0].model,
-                    value: showCost ? group.compactMap(Pricing.cost).reduce(0, +)
-                                    : Double(group.reduce(0) { $0 + $1.input + $1.output }))
-            }
+        let groups = Dictionary(grouping: records) { (record: TokenRecord) -> String in
+            let day: Date = calendar.startOfDay(for: record.time)
+            return "\(day.timeIntervalSince1970)|\(record.model)"
+        }
+        let bars: [Bar] = groups.values.map { (group: [TokenRecord]) -> Bar in
+            let costs: [Double] = group.compactMap(Pricing.cost)
+            let tokens: Int = group.reduce(0) { $0 + $1.input + $1.output }
+            return Bar(day: calendar.startOfDay(for: group[0].time), model: group[0].model,
+                       value: showCost ? costs.reduce(0, +) : Double(tokens))
+        }
         let models = Array(Set(records.map(\.model))).sorted()
         let colors = models.indices.map(Theme.Colors.series)
 
