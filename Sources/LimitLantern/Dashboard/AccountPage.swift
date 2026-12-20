@@ -20,6 +20,9 @@ struct AccountPage: View {
                 account(snapshot)
                 if !snapshot.freeResets.isEmpty { banner(snapshot.freeResets) }
                 limits(snapshot)
+                if let summary = TokenSummary.make(tokens, now: .now) {
+                    TokenTiles(summary: summary, monthly: Pricing.monthly(id, plan: snapshot.plan))
+                }
                 charts(snapshot)
                 activity(snapshot)
                 if let week { thisWeek(week) }
