@@ -11,6 +11,11 @@ Never call redeem/consume endpoints: the app is read-only.
 Auth: the session cookie alone gets **401**. First `GET /api/auth/session` (cookie), take
 `accessToken`, then send `Authorization: Bearer <token>`.
 
+Since 2026-12-18 the web `accessToken` can get **401** on `wham/usage` while `/api/auth/session` still
+returns 200. Then the app falls back to Codex's own token, `tokens.access_token` in `~/.codex/auth.json`
+(read only, never refreshed or written, so Codex stays logged in), sent without cookies.
+"Sign-in expired" shows only when both tokens are refused.
+
 - `GET /backend-api/wham/usage`: `plan_type`, `rate_limit.primary_window` (5-hour) and
   `secondary_window` (weekly): `used_percent` (0-100), `limit_window_seconds`, `reset_at`
   (Unix seconds); `credits.balance` (string); `rate_limit_reset_credits.available_count`

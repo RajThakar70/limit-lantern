@@ -120,3 +120,26 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
     #expect(MenuBarIcon.account("auto", usage: usage, changed: [:], expired: []) == .claude)
     #expect(MenuBarIcon.account("auto", usage: [:], changed: [:], expired: [.cursor]) == nil)
 }
+
+@Test func codexReadsOnlyTheAccessTokenFromItsLogin() throws {
+    let file = FileManager.default.temporaryDirectory.appending(path: "codex-auth-\(UUID()).json")
+    try Data(#"{"auth_mode":"chatgpt","tokens":{"access_token":"cli","refresh_token":"r"}}"#.utf8).write(to: file)
+    defer { try? FileManager.default.removeItem(at: file) }
+    #expect(CodexProvider.cliToken(at: file) == "cli")
+    #expect(CodexProvider.cliToken(at: file.appending(path: "missing")) == nil)
+}
+
+@Test func codexFallsBackToTheNextTokenOnlyWhenRejected() async throws {
+    let rejectWeb: (String) async throws -> String = { token in
+        if token == "web" { throw ProviderError.signedOut }
+        return token
+    }
+    #expect(try await CodexProvider.firstAccepted(["web", "cli"], rejectWeb) == "cli")
+    #expect(try await CodexProvider.firstAccepted([nil, "cli"], rejectWeb) == "cli")
+    await #expect(throws: ProviderError.signedOut) {
+        try await CodexProvider.firstAccepted(["web", nil], rejectWeb)
+    }
+    await #expect(throws: ProviderError.http(500)) {
+        try await CodexProvider.firstAccepted(["web", "cli"]) { _ -> String in throw ProviderError.http(500) }
+    }
+}

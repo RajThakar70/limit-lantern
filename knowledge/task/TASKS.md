@@ -6,7 +6,6 @@ Finished work is in `git log`.
 ## 2026-11-28
 
 ### Next
-- [ ] Watch for a false "Sign-in expired"; the cause was never reproduced
 - [ ] Slim the Dashboard or popover further if the owner finds them cluttered
 
 ### Public release (open source, direct download)
