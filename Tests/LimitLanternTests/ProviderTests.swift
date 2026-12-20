@@ -148,4 +148,5 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
     let snapshot = try ClaudeProvider.parse(fixture("claude-usage-max"), plan: "Max", now: now)
     #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly", "Fable · Weekly"])
     #expect(snapshot.freeResets.map(\.kind) == ["Fable"])
+    #expect(snapshot.plan == "Max 5x")
 }

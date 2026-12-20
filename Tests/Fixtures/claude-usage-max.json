@@ -6,7 +6,7 @@
       "scope": {"model": {"id": null, "display_name": "Fable"}, "surface": null}, "is_active": false, "scope_key": "fable"}
   ],
   "cedar_ember": {
-    "eligible": true, "at_limit": false,
+    "eligible": true, "at_limit": false, "event_props": {"tier": "claude_max_5x"},
     "grants": [{"id": "launch-2610-fable", "label": "New model launch: one Fable reset for Max, Team Premium and Enterprise Premium",
       "resets_total": 1, "resets_left": 1, "starts_at": "2026-11-09T18:00:00+00:00", "ends_at": "2027-03-09T07:59:00+00:00",
       "clears": ["five_hour", "seven_day_overage_included"], "paused": false, "usable_now": true, "type": "full"}]
