@@ -22,3 +22,22 @@ private func window(_ name: String, resetsIn: TimeInterval?) -> UsageWindow {
     #expect(paceFraction(window("Monthly", resetsIn: 3600), now: now) == nil)
     #expect(paceFraction(window("Weekly", resetsIn: -60), now: now) == 0)
 }
+
+@Test func tokenSummaryCountsTodayAndCache() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    let noon = parseDate("2026-12-20T12:00:00Z")!
+    func record(_ model: String, _ time: String) -> TokenRecord {
+        TokenRecord(key: time + model, time: parseDate(time)!, model: model, input: 1_000_000, output: 1_000_000, cached: 3_000_000)
+    }
+    let today = record("claude-opus-5-5", "2026-12-20T00:30:00Z")
+    let yesterday = record("claude-opus-5-5", "2026-12-19T23:30:00Z")
+    let summary = TokenSummary.make([today, yesterday], now: noon, calendar: calendar)
+    #expect(summary?.tokensToday == 2_000_000)
+    #expect(summary?.costToday == Pricing.cost(today))
+    #expect(summary?.cost30 == 2 * Pricing.cost(today)!)
+    #expect(summary?.cacheShare == 0.75)
+    #expect(summary?.unpriced == false)
+    #expect(TokenSummary.make([today, record("opus", "2026-12-20T01:00:00Z")], now: noon, calendar: calendar)?.unpriced == true)
+    #expect(TokenSummary.make([], now: noon, calendar: calendar) == nil)
+}
