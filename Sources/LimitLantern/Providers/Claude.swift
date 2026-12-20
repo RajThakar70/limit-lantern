@@ -49,7 +49,9 @@ struct ClaudeProvider: UsageProvider {
             return Array(repeating: FreeReset(kind: model ?? grant.type ?? "reset", expiresAt: expiry),
                          count: min(max(0, grant.resetsLeft ?? 0), 50))
         }
-        var snapshot = UsageSnapshot(fetchedAt: now, plan: plan, windows: windows,
+        // The tier tells Max 5x from Max 20x, which the plan price needs; capabilities only say "Max".
+        let tier = ["claude_pro": "Pro", "claude_max_5x": "Max 5x", "claude_max_20x": "Max 20x"][usage.cedarEmber?.eventProps?.tier ?? ""]
+        var snapshot = UsageSnapshot(fetchedAt: now, plan: tier ?? plan, windows: windows,
                                      freeResets: resets, credits: nil)
         snapshot.breakdown = (usage.sevenDayBreakdown?.rows ?? [])
             .map { Share(name: $0.displayName, percent: $0.percent) }
@@ -107,6 +109,10 @@ struct ClaudeProvider: UsageProvider {
     }
     private struct Resets: Decodable {
         let grants: [Grant]?
+        let eventProps: EventProps?
+    }
+    private struct EventProps: Decodable {
+        let tier: String?
     }
     private struct Grant: Decodable {
         let type: String?

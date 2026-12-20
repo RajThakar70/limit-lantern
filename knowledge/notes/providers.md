@@ -59,6 +59,7 @@ Auth: signed-in cookies (CodexBar says `sessionKey` is enough; test in the app).
     Max adds `weekly_scoped` with `scope.model.display_name` (`Fable`); shown as "Fable · Weekly".
   - `cedar_ember.grants[]` = free resets: `type`, `resets_left`, `ends_at`, `paused`, `usable_now`, `label`.
     `type` is only `full`; the model is in `label` ("one Fable reset for Max…"), shown as "Fable reset".
+  - `cedar_ember.event_props.tier` (`claude_max_5x`, `claude_max_20x`, `claude_pro`) names the plan tier; shown as "Max 5x".
   - `extra_usage`, `spend`: paid extra usage
   - Other code-named keys appear and are mostly null; ignore unknown keys.
 - `GET /api/organizations/{uuid}/overage_spend_limit`: returned null here
