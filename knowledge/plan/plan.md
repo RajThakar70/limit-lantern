@@ -1,21 +1,21 @@
 ---
 type: plan
 summary: Active Limit Lantern plan, three goals and open stages (G1 to G3)
-updated: 2026-12-17
+updated: 2026-12-20
 ---
 # Plan
 
 Finished stages are in [archive](archive.md). Tasks are in [TASKS](../task/TASKS.md), tagged by stage.
 
 ## G1 · Core tracker and UI
-Gap: watch for any false "Sign-in expired" notice, verify Antigravity's missing-CLI message when `agy` is absent, and slim the Dashboard or popover if still cluttered.
+Gap: verify Antigravity's missing-CLI message when `agy` is absent, and slim the Dashboard or popover if still cluttered.
 
 ### S5 · Live checks and UI polish
 Status: active
 Design: [UI mock-ups](../design/2026-11-26-ui-mockups-design.md)
 
 #### Needs you
-- Confirm Antigravity's missing-CLI message when `agy` is absent and watch for any false "Sign-in expired" alert.
+- Confirm Antigravity's missing-CLI message when `agy` is absent.
 - Decide whether the Dashboard or popover needs further slimming.
 
 ## G2 · Public release and auto-updates
