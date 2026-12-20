@@ -31,7 +31,9 @@ struct ClaudeProvider: UsageProvider {
     static func parse(_ data: Data, plan: String?, now: Date) throws -> UsageSnapshot {
         let usage = try decodeJSON(Usage.self, from: data)
         let windows = usage.limits.map { limit in
-            UsageWindow(name: ["session": "5-hour", "weekly_all": "Weekly"][limit.kind]
+            // A model-scoped limit (Max's Fable weekly) is named after its model.
+            UsageWindow(name: limit.scope?.model?.displayName.map { "\($0) · Weekly" }
+                            ?? ["session": "5-hour", "weekly_all": "Weekly"][limit.kind]
                             ?? limit.kind.replacingOccurrences(of: "_", with: " ").capitalized,
                         usedFraction: limit.percent.map { $0 / 100 },
                         usedAmount: nil, limitAmount: nil,
@@ -42,7 +44,9 @@ struct ClaudeProvider: UsageProvider {
             let starts = parseDate(grant.startsAt)
             guard grant.paused != true, expiry.map({ $0 > now }) ?? true,
                   starts.map({ $0 <= now }) ?? true else { return [] }
-            return Array(repeating: FreeReset(kind: grant.type ?? "reset", expiresAt: expiry),
+            // The label names the model ("one Fable reset for Max…"); type is only "full".
+            let model = grant.label?.firstMatch(of: /(\w+) reset/)?.1.capitalized
+            return Array(repeating: FreeReset(kind: model ?? grant.type ?? "reset", expiresAt: expiry),
                          count: min(max(0, grant.resetsLeft ?? 0), 50))
         }
         var snapshot = UsageSnapshot(fetchedAt: now, plan: plan, windows: windows,
@@ -93,12 +97,20 @@ struct ClaudeProvider: UsageProvider {
         let kind: String
         let percent: Double?
         let resetsAt: String?
+        let scope: Scope?
+    }
+    private struct Scope: Decodable {
+        let model: Model?
+    }
+    private struct Model: Decodable {
+        let displayName: String?
     }
     private struct Resets: Decodable {
         let grants: [Grant]?
     }
     private struct Grant: Decodable {
         let type: String?
+        let label: String?
         let resetsLeft: Int?
         let startsAt: String?
         let endsAt: String?

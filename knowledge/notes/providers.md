@@ -48,7 +48,7 @@ returns 200. Then the app falls back to Codex's own token, `tokens.access_token`
   (per product; the app shows the last 7 days as shares).
 - Cursor `GET /api/auth/me`: `email`, `name`.
 
-## Claude (claude.ai), CONFIRMED on Pro
+## Claude (claude.ai), CONFIRMED on Pro and Max 5x
 
 Auth: signed-in cookies (CodexBar says `sessionKey` is enough; test in the app).
 
@@ -56,7 +56,9 @@ Auth: signed-in cookies (CodexBar says `sessionKey` is enough; test in the app).
 - `GET /api/organizations/{uuid}/usage?cedar_ember=1`
   - `limits[]`: `kind` (`session`, `weekly_all`, ...), `percent` (0-100), `resets_at`.
     Prefer this over the top-level `five_hour` / `seven_day` objects.
-  - `cedar_ember.grants[]` = free resets: `type`, `resets_left`, `ends_at`, `paused`, `usable_now`
+    Max adds `weekly_scoped` with `scope.model.display_name` (`Fable`); shown as "Fable · Weekly".
+  - `cedar_ember.grants[]` = free resets: `type`, `resets_left`, `ends_at`, `paused`, `usable_now`, `label`.
+    `type` is only `full`; the model is in `label` ("one Fable reset for Max…"), shown as "Fable reset".
   - `extra_usage`, `spend`: paid extra usage
   - Other code-named keys appear and are mostly null; ignore unknown keys.
 - `GET /api/organizations/{uuid}/overage_spend_limit`: returned null here

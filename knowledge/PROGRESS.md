@@ -1,7 +1,7 @@
 ---
 type: progress
 summary: "Current Limit Lantern state: v0.2.1 public with Sparkle updates, Gatekeeper and compliance checks open"
-updated: 2026-12-17
+updated: 2026-12-20
 ---
 # Progress
 
@@ -10,7 +10,7 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 
 ## Now
 - G2-S7 · [Release](setup/release.md) v0.2.1 published; a VM proved Homebrew install and a silent Sparkle update 0.2.0→0.2.1. Gatekeeper's Open Anyway prompt and DMG install stay open.
-- G1-S5 · Claude, Codex and Antigravity show percent used. 53 Swift tests pass; live checks for missing `agy` and false sign-in expiry stay open.
+- G1-S5 · Claude, Codex and Antigravity show percent used; Max's Fable weekly limit and Fable reset are named (2026-12-20). 56 Swift tests pass; live checks for missing `agy` and false sign-in expiry stay open.
 - G3-S8 · Public-release compliance (trademarks, provider terms, brand-icon rules) and safeguards (G3-S9: disclosure, remote kill switch) stay open in [Tasks](task/TASKS.md).
 
 ## Next step

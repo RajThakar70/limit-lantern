@@ -143,3 +143,9 @@ private let now = parseDate("2026-11-26T15:00:00Z")!
         try await CodexProvider.firstAccepted(["web", "cli"]) { _ -> String in throw ProviderError.http(500) }
     }
 }
+
+@Test func claudeMaxNamesFableLimitAndReset() throws {
+    let snapshot = try ClaudeProvider.parse(fixture("claude-usage-max"), plan: "Max", now: now)
+    #expect(snapshot.windows.map(\.name) == ["5-hour", "Weekly", "Fable · Weekly"])
+    #expect(snapshot.freeResets.map(\.kind) == ["Fable"])
+}
