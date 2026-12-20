@@ -71,6 +71,22 @@ enum Theme {
             p.series[index % p.series.count]
         }
 
+        /// Straight-line distance between two colours in sRGB, 0...~1.7.
+        static func distance(_ a: Color, _ b: Color) -> Double {
+            guard let x = NSColor(a).usingColorSpace(.sRGB), let y = NSColor(b).usingColorSpace(.sRGB) else { return 0 }
+            return sqrt(pow(x.redComponent - y.redComponent, 2) + pow(x.greenComponent - y.greenComponent, 2)
+                        + pow(x.blueComponent - y.blueComponent, 2))
+        }
+
+        /// Series colours led by `first` (a provider's own), dropping the palette colour nearest to it.
+        static func series(_ index: Int, startingWith first: Color) -> Color {
+            var rest = p.series
+            if let twin = rest.indices.min(by: { distance(rest[$0], first) < distance(rest[$1], first) }) {
+                rest.remove(at: twin)
+            }
+            return index == 0 ? first : rest[(index - 1) % rest.count]
+        }
+
         /// Bar color: the provider's own, until the limit (0...1) gets close.
         static func usage(_ fraction: Double, of id: ProviderID) -> Color {
             fraction >= 0.9 ? critical : fraction >= 0.7 ? warning : provider(id)

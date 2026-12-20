@@ -160,7 +160,7 @@ struct UsageBar: View {
     var pace: Double? = nil
 
     var body: some View {
-        let color = Theme.Colors.provider(provider)
+        let color = Theme.Colors.usage(fraction, of: provider)
         GeometryReader { geometry in
             let width = geometry.size.width
             ZStack(alignment: .leading) {
