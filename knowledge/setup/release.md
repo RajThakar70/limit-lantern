@@ -26,7 +26,7 @@ https://github.com/RajThakar70/limit-lantern/releases/latest/download/appcast.xm
 
 Done 2026-12-17: steps 1–4 completed (public key `ZFKzSNQL…` in `scripts/dmg.sh`, private key in the login
 keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-limit-lantern-app.key`;
-`TAP_TOKEN` from the shared 1Password item "GitHub Personal Access Token"; repo public, v0.2.0 and v0.2.1 released).
+`TAP_TOKEN` from the shared 1Password item "GitHub Personal Access Token"; repo public, v0.2.0 to v0.2.2 released).
 
 1. Run `./scripts/test.sh` to fetch Sparkle. From the repo root run
    `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account limit-lantern`.

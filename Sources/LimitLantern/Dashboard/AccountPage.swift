@@ -49,7 +49,7 @@ struct AccountPage: View {
             Text(isExpired ? "⚠︎ Sign-in expired" : error ?? "Loading…")
                 .foregroundStyle(isExpired ? Theme.Colors.critical : Theme.Colors.dim)
             if isExpired || error != nil {
-                Button(isExpired ? "Sign in again" : "Sign in", action: openSettings)
+                Button(isExpired ? "Sign in again" : "Settings", action: openSettings)
                     .buttonStyle(.borderedProminent)
             }
         }

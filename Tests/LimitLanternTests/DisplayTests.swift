@@ -51,3 +51,14 @@ private func window(_ name: String, resetsIn: TimeInterval?) -> UsageWindow {
     }
     #expect(Theme.Colors.series(3) != Theme.Colors.dim)
 }
+
+@Test func limitLinesStartWithTheProviderColour() {
+    for id in ProviderID.allCases {
+        let first = Theme.Colors.provider(id)
+        let colours = (0..<6).map { Theme.Colors.series($0, startingWith: first) }
+        #expect(colours[0] == first)
+        #expect(Set(colours).count == 6)
+        // No later line is a near twin of the first (Antigravity's blue-purple vs the palette blue).
+        for colour in colours.dropFirst() { #expect(Theme.Colors.distance(colour, first) > 0.2) }
+    }
+}

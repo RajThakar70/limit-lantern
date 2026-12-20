@@ -19,7 +19,7 @@ Design: [UI mock-ups](../design/2026-11-26-ui-mockups-design.md)
 - Decide whether the Dashboard or popover needs further slimming.
 
 ## G2 · Public release and auto-updates
-Gap: v0.2.1 is published and an arm64 VM proved Homebrew install plus silent Sparkle updates, but Gatekeeper's Open Anyway flow on a real Mac and clean-VM DMG install remain open.
+Gap: v0.2.2 is published and an arm64 VM proved Homebrew install plus silent Sparkle updates, but Gatekeeper's Open Anyway flow on a real Mac and clean-VM DMG install remain open.
 
 ### S7 · DMG and Gatekeeper verification
 Status: active

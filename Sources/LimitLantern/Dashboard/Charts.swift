@@ -34,7 +34,7 @@ struct LimitsChart: View {
         let names = windows.isEmpty ? Array(Set(recent.map(\.window))).sorted() : windows.map(\.name)
         // Samples of a renamed or gone limit are outside the color scale, which crashes Charts.
         let visible = recent.filter { names.contains($0.window) }
-        let colors = names.indices.map(Theme.Colors.series)
+        let colors = names.indices.map { Theme.Colors.series($0, startingWith: Theme.Colors.provider(id)) }
         var points = visible.map { Point(time: $0.time, used: $0.used, series: $0.window, projected: false) }
         var end = now
         for window in windows {
@@ -66,7 +66,8 @@ struct LimitsChart: View {
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             } else {
                 Chart {
-                    ForEach(points.filter { !$0.projected }) { point in
+                    // Four or more soft fills overlap into mud, so those charts get none.
+                    ForEach(names.count > 3 ? [] : points.filter { !$0.projected }) { point in
                         AreaMark(x: .value("Time", point.time), y: .value("Used", point.used),
                                  series: .value("Series", "\(point.series)area"), stacking: .unstacked)
                             .foregroundStyle(by: .value("Limit", point.series))
