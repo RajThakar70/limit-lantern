@@ -11,7 +11,7 @@ Design: option A (stacked cards), dark only. Themes: Warm dark (default) and Neo
 
 ## 2026-11-28 · App name Limit Lantern
 Goals: G1, G3
-App name Limit Lantern (was Headroom; renamed 2026-11-28 because other projects in this space use that name). Files and bundle use `LimitLantern`. The local folder keeps its old name.
+App name Limit Lantern (renamed 2026-11-28 because other projects in this space used the first name). Files and bundle use `LimitLantern`. The local folder keeps its old name.
 
 ## 2026-11-26 · Swift package targeting macOS 15+
 Goals: G1, G2

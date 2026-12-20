@@ -33,7 +33,7 @@ Tasks: 4 of 4
 Adopted bundle ID `io.github.rajthakar70.limitlantern`, universal arm64/x86_64 builds, Sparkle 2 with per-app EdDSA key, tag-triggered GitHub Actions release workflow, and Homebrew cask; published v0.2.0 and v0.2.1 and proved `brew install` plus silent Sparkle update 0.2.0 to 0.2.1 in a clean macOS 26 arm64 VM ([release setup](../setup/release.md)).
 
 ## Changed decisions
-- 2026-11-28 · App name Headroom -> Limit Lantern · other projects in this space already use Headroom · [Decisions](../decisions.md)
+- 2026-11-28 · App renamed to Limit Lantern · other projects in this space already used the first name · [Decisions](../decisions.md)
 - 2026-11-28 · Store cookies in Keychain -> keep cookies in WebKit's store · ad-hoc signed updates lose Keychain access (`-25293`) and prompt after every update · [Decisions](../decisions.md)
 - 2026-12-16 · v1 providers Claude, Codex, Cursor -> Claude, Codex, Antigravity (Cursor hidden, code kept) · owner switched to Antigravity and stopped using Cursor · [Decisions](../decisions.md)
 - 2026-12-16 · Full-width limit rows in the popover -> keep original side-by-side `LimitColumn` in the popover and use `LimitRow` in the Dashboard only · owner preferred compact columns in the popover · [Decisions](../decisions.md)
