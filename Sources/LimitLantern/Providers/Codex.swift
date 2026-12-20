@@ -5,20 +5,25 @@ struct CodexProvider: UsageProvider {
 
     func fetch(cookies: [HTTPCookie]) async throws -> UsageSnapshot {
         // The usage API rejects cookies; they only buy a short-lived token. Never stored.
-        let session = try decodeJSON(AuthSession.self,
+        var session: AuthSession?
+        do {
+            session = try decodeJSON(AuthSession.self,
                                      from: await id.get("/api/auth/session", cookies: cookies))
-        guard let token = session.accessToken else {
-            fetchLog.notice("Codex session had no token, \(cookies.count) cookies")
-            throw ProviderError.signedOut
+        } catch ProviderError.signedOut {}
+        if session?.accessToken == nil { fetchLog.notice("Codex session had no token, \(cookies.count) cookies") }
+        let web = session?.accessToken
+        // The web token can be refused while the web sign-in still works; Codex's own token still is accepted.
+        let (usage, token): (Data, String) = try await Self.firstAccepted([web, Self.cliToken()]) { token in
+            (try await id.get("/backend-api/wham/usage", cookies: token == web ? cookies : [], bearer: token), token)
         }
-        let usage = try await id.get("/backend-api/wham/usage", cookies: cookies, bearer: token)
+        let sent = token == web ? cookies : []
         // Expiry dates are a bonus: without them, still show usage and the reset count.
         let resets = try? await id.get("/backend-api/wham/rate-limit-reset-credits",
-                                       cookies: cookies, bearer: token)
+                                       cookies: sent, bearer: token)
         var snapshot = try Self.parse(usage: usage, resets: resets, now: .now)
-        snapshot.email = session.user?.email
+        snapshot.email = session?.user?.email
         let daily = try? await id.get("/backend-api/wham/usage/daily-token-usage-breakdown",
-                                      cookies: cookies, bearer: token)
+                                      cookies: sent, bearer: token)
         snapshot.daily = daily.flatMap { try? Self.parseDaily($0) } ?? []
         snapshot.breakdown = daily.flatMap { try? Self.parseProducts($0, now: .now) } ?? []
         return snapshot
@@ -88,6 +93,21 @@ struct CodexProvider: UsageProvider {
                                      freeResets: freeResets, credits: credits)
         snapshot.details = credits.map { [Detail(label: "Credits", value: $0.formatted())] } ?? []
         return snapshot
+    }
+
+    /// The Codex app's own sign-in. Read only: never refreshed or written, so Codex stays logged in.
+    static func cliToken(at file: URL = .homeDirectory.appending(path: ".codex/auth.json")) -> String? {
+        struct Auth: Decodable { struct Tokens: Decodable { let accessToken: String? }; let tokens: Tokens? }
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return (try? decodeJSON(Auth.self, from: data))?.tokens?.accessToken
+    }
+
+    /// Tries each token in turn; only a sign-in rejection moves on to the next.
+    static func firstAccepted<T>(_ tokens: [String?], _ request: (String) async throws -> T) async throws -> T {
+        for token in tokens.compactMap({ $0 }) {
+            do { return try await request(token) } catch ProviderError.signedOut {}
+        }
+        throw ProviderError.signedOut
     }
 
     static func name(seconds: Int) -> String {
