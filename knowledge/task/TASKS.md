@@ -20,3 +20,6 @@ Finished work is in `git log`. Future ideas are in [backlog](../plan/backlog.md)
 
 ## 2026-12-17
 - [ ] Antigravity shows "Install the Antigravity CLI (agy)" when agy is missing (live numbers confirmed) [S5]
+
+## 2026-12-20
+- [ ] Popover "Open Dashboard" opens the Dashboard in front of other apps [verify]
