@@ -7,6 +7,12 @@ struct PopoverView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
 
+    /// The popover doesn't make this app active, so the polite `activate()` is ignored
+    /// and windows open behind the app in front. Clicking a popover button is a clear request.
+    private static func comeForward() {
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
     var body: some View {
         var trends: [ProviderID: [String: Trend]] = [:]
         for (id, snapshot) in store.snapshots {
@@ -18,12 +24,12 @@ struct PopoverView: View {
                               openDashboard: {
                                   dismiss()       // close the popover
                                   openWindow(id: "dashboard")
-                                  NSApp.activate()
+                                  Self.comeForward()
                               },
                               openSettings: {
                                   dismiss()
                                   openSettings()
-                                  NSApp.activate()
+                                  Self.comeForward()
                               },
                               checkForUpdates: updater.isAvailable ? {
                                   dismiss()
@@ -35,7 +41,7 @@ struct PopoverView: View {
                                   DashboardContent.showNotifications()
                                   dismiss()
                                   openWindow(id: "dashboard")
-                                  NSApp.activate()
+                                  Self.comeForward()
                               })
             // Retry right away if something failed, e.g. just after signing in.
             .onAppear { Task { await store.refresh(force: !store.errors.isEmpty) } }
