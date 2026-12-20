@@ -41,3 +41,13 @@ private func window(_ name: String, resetsIn: TimeInterval?) -> UsageWindow {
     #expect(TokenSummary.make([today, record("opus", "2026-12-20T01:00:00Z")], now: noon, calendar: calendar)?.unpriced == true)
     #expect(TokenSummary.make([], now: noon, calendar: calendar) == nil)
 }
+
+/// Up to six chart lines never share a colour, and none is the grey used for secondary text.
+@Test func seriesColoursAreDistinct() {
+    for palette in [Theme.Palette.warm, .neon] {
+        #expect(palette.series.count >= 6)
+        #expect(Set(palette.series).count == palette.series.count)
+        #expect(!palette.series.contains(palette.dim))
+    }
+    #expect(Theme.Colors.series(3) != Theme.Colors.dim)
+}

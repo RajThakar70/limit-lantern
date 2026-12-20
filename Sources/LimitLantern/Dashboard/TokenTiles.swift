@@ -26,16 +26,15 @@ struct TokenTiles: View {
     let monthly: Double?
 
     var body: some View {
-        let dollars = FloatingPointFormatStyle<Double>.Currency(code: "USD").precision(.fractionLength(0))
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             Grid(horizontalSpacing: Theme.Spacing.l, verticalSpacing: Theme.Spacing.l) {
                 GridRow {
                     tile(summary.tokensToday.formatted(.number.notation(.compactName)), "Tokens today")
-                    tile(summary.costToday.formatted(dollars), "API value today")
+                    tile(money(summary.costToday), "API value today")
                 }
                 GridRow {
-                    tile(summary.cost30.formatted(dollars), "API value, 30 days",
-                         note: monthly.map { "on a \($0.formatted(dollars)) a month plan" })
+                    tile(money(summary.cost30), "API value, 30 days",
+                         note: monthly.map { "on a \(money($0)) a month plan" })
                     tile(summary.cacheShare.formatted(.percent.precision(.fractionLength(0))), "Input from cache")
                 }
             }
@@ -43,6 +42,10 @@ struct TokenTiles: View {
                  + (summary.unpriced ? " Some models have no listed price and count as tokens only." : ""))
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
         }
+    }
+
+    private func money(_ value: Double) -> String {
+        value.formatted(.currency(code: "USD").precision(.fractionLength(value < 10 ? 2 : 0)))
     }
 
     private func tile(_ value: String, _ name: String, note: String? = nil) -> some View {

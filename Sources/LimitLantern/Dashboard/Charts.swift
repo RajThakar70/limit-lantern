@@ -34,7 +34,7 @@ struct LimitsChart: View {
         let names = windows.isEmpty ? Array(Set(recent.map(\.window))).sorted() : windows.map(\.name)
         // Samples of a renamed or gone limit are outside the color scale, which crashes Charts.
         let visible = recent.filter { names.contains($0.window) }
-        let colors = names.indices.map { $0 == 0 ? Theme.Colors.provider(id) : Theme.Colors.accent }
+        let colors = names.indices.map(Theme.Colors.series)
         var points = visible.map { Point(time: $0.time, used: $0.used, series: $0.window, projected: false) }
         var end = now
         for window in windows {
@@ -66,6 +66,12 @@ struct LimitsChart: View {
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             } else {
                 Chart {
+                    ForEach(points.filter { !$0.projected }) { point in
+                        AreaMark(x: .value("Time", point.time), y: .value("Used", point.used),
+                                 series: .value("Series", "\(point.series)area"), stacking: .unstacked)
+                            .foregroundStyle(by: .value("Limit", point.series))
+                            .opacity(0.12)
+                    }
                     ForEach(points) { point in
                         LineMark(x: .value("Time", point.time), y: .value("Used", point.used),
                                  series: .value("Series", "\(point.series)\(point.projected)"))
@@ -320,9 +326,10 @@ struct ModelUse: View {
 struct TokenUsageChart: View {
     let records: [TokenRecord]
     @State private var hovered: Date?
+    @State private var showCost = false
 
     private struct Bar: Identifiable {
-        let day: Date, model: String, tokens: Int
+        let day: Date, model: String, value: Double     // tokens, or USD at API prices
         var id: String { "\(model)/\(day.timeIntervalSince1970)" }
     }
 
@@ -331,18 +338,28 @@ struct TokenUsageChart: View {
         let bars = Dictionary(grouping: records) { "\(calendar.startOfDay(for: $0.time).timeIntervalSince1970)|\($0.model)" }
             .values.map { group in
                 Bar(day: calendar.startOfDay(for: group[0].time), model: group[0].model,
-                    tokens: group.reduce(0) { $0 + $1.input + $1.output })
+                    value: showCost ? group.compactMap(Pricing.cost).reduce(0, +)
+                                    : Double(group.reduce(0) { $0 + $1.input + $1.output }))
             }
         let models = Array(Set(records.map(\.model))).sorted()
         let colors = models.indices.map(Theme.Colors.series)
 
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Text("Tokens on this Mac").font(Theme.Fonts.title)
-            Text("Last 30 days: \(total(\.input)) in, \(total(\.output)) out, \(total(\.cached)) from cache")
+            HStack {
+                Text("Tokens on this Mac").font(Theme.Fonts.title)
+                Spacer()
+                Picker("Show", selection: $showCost) {
+                    Text("Tokens").tag(false)
+                    Text("Cost").tag(true)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+            }
+            Text(showCost ? "Last 30 days: \(money(records.compactMap(Pricing.cost).reduce(0, +))) at API prices"
+                          : "Last 30 days: \(total(\.input)) in, \(total(\.output)) out, \(total(\.cached)) from cache")
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             Chart {
                 ForEach(bars) { bar in
-                    BarMark(x: .value("Day", bar.day, unit: .day), y: .value("Tokens", bar.tokens))
+                    BarMark(x: .value("Day", bar.day, unit: .day), y: .value(showCost ? "Cost" : "Tokens", bar.value))
                         .foregroundStyle(by: .value("Model", bar.model))
                 }
                 if let day = hovered.map(calendar.startOfDay(for:)) {
@@ -351,7 +368,7 @@ struct TokenUsageChart: View {
                         hairLine(at: day.addingTimeInterval(43_200)) {
                             ChartTooltip(title: shortDay(day), rows: shown.map { bar in
                                 (Theme.Colors.series(models.firstIndex(of: bar.model) ?? 0),
-                                 "\(bar.model) \(compact(bar.tokens))")
+                                 "\(bar.model) \(label(bar.value))")
                             })
                         }
                     }
@@ -362,12 +379,17 @@ struct TokenUsageChart: View {
             .chartYAxis {
                 AxisMarks {
                     AxisGridLine().foregroundStyle(Theme.Colors.line)
-                    AxisValueLabel(format: IntegerFormatStyle<Int>().notation(.compactName))
+                    if showCost {
+                        AxisValueLabel(format: FloatingPointFormatStyle<Double>.Currency(code: "USD").precision(.fractionLength(0)))
+                    } else {
+                        AxisValueLabel(format: FloatingPointFormatStyle<Double>().notation(.compactName))
+                    }
                 }
             }
             .chartHover($hovered)
             .frame(height: 160)
-            Text("Input and output, not cache. Only sessions run on this Mac.")
+            Text(showCost ? "Estimated at API prices, cache reads included; models without a listed price count as $0."
+                          : "Input and output, not cache. Only sessions run on this Mac.")
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
         }
     }
@@ -377,4 +399,8 @@ struct TokenUsageChart: View {
     }
 
     private func compact(_ value: Int) -> String { value.formatted(.number.notation(.compactName)) }
+
+    private func money(_ value: Double) -> String { value.formatted(.currency(code: "USD").precision(.fractionLength(value < 10 ? 2 : 0))) }
+
+    private func label(_ value: Double) -> String { showCost ? money(value) : compact(Int(value)) }
 }
