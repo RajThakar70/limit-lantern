@@ -15,7 +15,7 @@ struct AccountPage: View {
     var tokens: [TokenRecord] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
             if let snapshot {
                 account(snapshot)
                 if !snapshot.freeResets.isEmpty { banner(snapshot.freeResets) }

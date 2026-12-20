@@ -23,3 +23,4 @@ Finished work is in `git log`. Future ideas are in [backlog](../plan/backlog.md)
 
 ## 2026-12-20
 - [ ] Popover "Open Dashboard" opens the Dashboard in front of other apps [verify]
+- [ ] Dashboard look: limit line colours, token tiles and the Cost switch on the Claude and Codex tabs [verify]

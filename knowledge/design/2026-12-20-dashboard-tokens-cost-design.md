@@ -2,7 +2,7 @@
 type: design
 summary: "Dashboard: a colour per limit line, token and API-value tiles from local logs, and visual polish"
 updated: 2026-12-20
-status: approved
+status: built
 stage: none
 ---
 # Dashboard colours, token and cost tiles, polish

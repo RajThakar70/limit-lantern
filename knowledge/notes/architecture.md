@@ -1,7 +1,7 @@
 ---
 type: note
 summary: Code map, build commands, local storage layout and data flow
-updated: 2026-12-17
+updated: 2026-12-20
 module: architecture
 ---
 # Architecture
@@ -51,6 +51,7 @@ flowchart LR
 | `Activity.swift`, `JSONFile.swift` | Trend, daily use, sessions, product records; JSON storage |
 | `MenuBarIcon.swift`, `ProviderIcon.swift` | Menu bar image and which account; provider app icons |
 | `Weekly.swift`, `Tokens.swift`, `Power.swift` | Weekly summary and reset records; local log reader; battery |
+| `Pricing.swift`, `Dashboard/TokenTiles.swift` | API prices per model and plan; token and API-value tiles ([design](../design/2026-12-20-dashboard-tokens-cost-design.md)) |
 | `Theme.swift` | Both color schemes, icons, spacing, fonts. Windows use `.themed()` (also colors the title bar; `ResetSizeOnClose` keeps default sizes) |
 
 Views the popover and Dashboard draw take plain values (`...Content`), so they can be rendered with
