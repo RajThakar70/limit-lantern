@@ -380,7 +380,8 @@ struct TokenUsageChart: View {
                 AxisMarks {
                     AxisGridLine().foregroundStyle(Theme.Colors.line)
                     if showCost {
-                        AxisValueLabel(format: FloatingPointFormatStyle<Double>.Currency(code: "USD").precision(.fractionLength(0)))
+                        AxisValueLabel(format: FloatingPointFormatStyle<Double>.Currency(code: "USD")
+                            .precision(.fractionLength((bars.map(\.value).max() ?? 0) < 10 ? 2 : 0)))
                     } else {
                         AxisValueLabel(format: FloatingPointFormatStyle<Double>().notation(.compactName))
                     }
