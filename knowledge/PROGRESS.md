@@ -1,6 +1,6 @@
 ---
 type: progress
-summary: Current Limit Lantern state: v0.2.1 public with Sparkle updates, Gatekeeper and compliance checks open
+summary: "Current Limit Lantern state: v0.2.1 public with Sparkle updates, Gatekeeper and compliance checks open"
 updated: 2026-12-17
 ---
 # Progress
