@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Placed behind the popover's content: keeps the window exactly as tall as the content.
-/// `MenuBarExtra` leaves its window tall when the content shrinks and centres the content in it,
-/// which shows as a gap under the menu bar and square corners.
+/// `MenuBarExtra` normally does this itself, but was seen with a window 100 pt too tall and the content
+/// centred in it: a gap under the menu bar and square corners. What triggers that is unknown.
 struct FitWindow: NSViewRepresentable {
     func makeNSView(context: Context) -> Fitter { Fitter() }
     func updateNSView(_ view: Fitter, context: Context) {}

@@ -9,7 +9,7 @@ private struct Resizing: View {
     var body: some View { Color.red.frame(width: 320, height: model.height).background(FitWindow()) }
 }
 
-/// The popover's window once stayed tall when its content shrank, which left a gap under the menu bar.
+/// The popover's window was once seen taller than its content, which left a gap under the menu bar.
 @MainActor @Test func windowFollowsItsContentAndKeepsItsTopEdge() async throws {
     let model = Model()
     let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 320, height: 800),
