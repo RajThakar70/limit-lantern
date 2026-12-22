@@ -54,7 +54,8 @@ final class UsageStore {
                 await self.refresh()
                 self.sendWeeklyIfDue()
                 await self.readTokens()
-                try? await Task.sleep(for: .seconds(30))
+                let nap = Polling.nap(until: Array(self.nextDue.values), now: .now)
+                try? await Task.sleep(for: .seconds(nap), tolerance: .seconds(1))
             }
         }
     }

@@ -98,3 +98,22 @@ private func titles(_ s: UsageSnapshot, _ state: inout NotifyState,
     #expect(Polling.interval(after: snapshot(0.2, resetsIn: 600), now: now) == Polling.urgent)
     #expect([1, 2, 3, 9].map(Polling.backoff) == [300, 600, 1200, 3600])
 }
+
+@Test func nextCheckLandsJustAfterAReset() {
+    #expect(Polling.interval(after: snapshot(0.2, resetsIn: 20 * 60), now: now, saving: true) == Polling.saving)
+    #expect(Polling.interval(after: snapshot(0.2, resetsIn: 30), now: now) == 35)
+    // Nothing used: no reset to announce.
+    #expect(Polling.interval(after: snapshot(0, resetsIn: 30), now: now) == Polling.normal)
+}
+
+@Test func oldNumbersAfterAResetAreCheckedAgainSoon() {
+    #expect(Polling.interval(after: snapshot(0.2, resetsIn: -5), now: now, saving: true) == Polling.urgent)
+    #expect(Polling.interval(after: snapshot(0.2, resetsIn: -16 * 60), now: now) == Polling.normal)
+}
+
+@Test func loopWakesForTheNextCheck() {
+    #expect(Polling.nap(until: [now + 300, now + 12], now: now) == 12)
+    #expect(Polling.nap(until: [now + 300], now: now) == Polling.tick)
+    #expect(Polling.nap(until: [], now: now) == Polling.tick)
+    #expect(Polling.nap(until: [now - 60], now: now) == 1)
+}

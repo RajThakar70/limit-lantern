@@ -140,3 +140,7 @@ Release follows mac-dev-setup (adopted 2026-12-17): bundle ID `io.github.rajthak
 ## 2026-12-22 · Popover window follows its content height, not a fixed size
 Goals: G1
 The content height varies (warnings, reset banner, sign-in state, limits per plan), so a fixed size would leave blank space or need scrolling. The owner also asked for the pace tick in the popover. Provider icons still come only from the installed apps.
+
+## 2026-12-22 · The last wait before a reset ends at the reset
+Goals: G1
+The next check is the usual interval or 5 s after the nearest reset of a limit in use, whichever is first, so reset alerts are nearly instant. Old numbers after a reset are checked every minute for 15 min. The alert still waits for the provider to report the drop.
