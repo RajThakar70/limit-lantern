@@ -93,9 +93,7 @@ struct DashboardContent: View {
             }
             Spacer()
             UpdatedLabel(date: snapshots.values.map(\.fetchedAt).min(), isRefreshing: isRefreshing)
-            Button(action: refresh) { Image(systemName: "arrow.clockwise").toolbarIcon() }
-                .disabled(isRefreshing)
-                .help("Refresh now").accessibilityLabel("Refresh now")
+            RefreshButton(isRefreshing: isRefreshing, action: refresh)
                 .padding(.leading, Theme.Spacing.m)
             NotificationBell(unread: hasUnread) { selected = Self.notificationsTab }
                 .toolbarIcon(selected: selected == Self.notificationsTab)
@@ -121,16 +119,5 @@ struct DashboardContent: View {
             .contentShape(.rect)
         }
         .accessibilityAddTraits(selected == value ? .isSelected : [])
-    }
-}
-
-private extension View {
-    /// Toolbar icons: one size and colour, the same square, raised while their page is shown.
-    func toolbarIcon(selected: Bool = false) -> some View {
-        font(.system(size: 13, weight: .medium))
-            .foregroundStyle(selected ? Theme.Colors.text : Theme.Colors.dim)
-            .frame(width: 26, height: 26)
-            .background(selected ? Theme.Colors.raised : .clear, in: .rect(cornerRadius: 7))
-            .contentShape(.rect)
     }
 }

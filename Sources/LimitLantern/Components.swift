@@ -33,6 +33,51 @@ private struct Themed: ViewModifier {
     }
 }
 
+extension View {
+    /// Header icons: one size and colour, the same square, raised under the pointer or while their page is shown.
+    func toolbarIcon(selected: Bool = false) -> some View {
+        font(.system(size: 13, weight: .medium))
+            .foregroundStyle(selected ? Theme.Colors.text : Theme.Colors.dim)
+            .frame(width: 26, height: 26)
+            .hoverHighlight(selected: selected)
+    }
+
+    func hoverHighlight(selected: Bool = false) -> some View { modifier(HoverHighlight(selected: selected)) }
+}
+
+private struct HoverHighlight: ViewModifier {
+    let selected: Bool
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .background(Theme.Colors.raised.opacity(selected ? 1 : hovering && isEnabled ? 0.6 : 0),
+                        in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .animation(.easeOut(duration: 0.15), value: hovering)
+    }
+}
+
+/// Turns while the numbers are loading.
+struct RefreshButton: View {
+    let isRefreshing: Bool
+    let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.clockwise")
+                .symbolEffect(.rotate, isActive: isRefreshing && !reduceMotion)
+                .toolbarIcon()
+        }
+        .disabled(isRefreshing)
+        .help("Refresh now")
+        .accessibilityLabel("Refresh now")
+    }
+}
+
 /// Windows open at their default size, also after being resized and closed.
 struct ResetSizeOnClose: NSViewRepresentable {
     let size: CGSize
@@ -96,15 +141,15 @@ struct AllWindowButtons: NSViewRepresentable {
     }
 }
 
-/// ▲ rising, ▼ dropped, – unchanged. Neutral, except when on course to fill before the reset.
+/// Arrow up, arrow down, or a dash for unchanged. Neutral, except when on course to fill before the reset.
 struct TrendMark: View {
     let trend: Trend
     let willFill: Bool
 
     var body: some View {
         let label = trend == .up ? "Rising" : trend == .down ? "Dropped" : "No change"
-        Text(trend == .up ? "▲" : trend == .down ? "▼" : "–")
-            .font(Theme.Fonts.caption)
+        Image(systemName: trend == .up ? "arrow.up.right" : trend == .down ? "arrow.down.right" : "minus")
+            .font(Theme.Fonts.caption.bold())
             .foregroundStyle(trend == .up && willFill ? Theme.Colors.warning : Theme.Colors.dim)
             .help(label)
             .accessibilityLabel(label)
@@ -116,32 +161,47 @@ func windowLength(_ name: String) -> TimeInterval? {
     name.contains("5-hour") ? 18_000 : name.contains("Weekly") ? 604_800 : nil
 }
 
+/// SF Symbol for a limit, by how long its window is.
+func windowSymbol(_ name: String) -> String {
+    switch windowLength(name) {
+    case 18_000: "clock"
+    case 604_800: "calendar"
+    default: "hourglass"
+    }
+}
+
 /// Share of the window's time still to come, 0...1; nil when the reset or the length is unknown.
 func paceFraction(_ window: UsageWindow, now: Date) -> Double? {
     guard let resetsAt = window.resetsAt, let length = windowLength(window.name) else { return nil }
     return min(max(resetsAt.timeIntervalSince(now) / length, 0), 1)
 }
 
-/// One limit: name, big "% used" with trend, thin bar, countdown. The Dashboard adds the pace tick.
+/// One limit: name, big "% used" with trend, thin bar with pace tick, countdown.
 struct LimitColumn: View {
     let provider: ProviderID
     let window: UsageWindow
     let trend: Trend
     let willFill: Bool
     let now: Date
-    var showsPace = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            Text(window.name).font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+            HStack(spacing: Theme.Spacing.s) {
+                Image(systemName: windowSymbol(window.name)).accessibilityHidden(true)
+                Text(window.name)
+            }
+            .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(window.usedFraction?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
                     .font(Theme.Fonts.percent).monospacedDigit()
+                    .contentTransition(.numericText(value: window.usedFraction ?? 0))
+                    .animation(reduceMotion ? nil : .snappy, value: window.usedFraction)
                     .shadow(color: Theme.glow(Theme.Colors.provider(provider)), radius: 4)
                 TrendMark(trend: trend, willFill: willFill)
             }
             UsageBar(fraction: window.usedFraction ?? 0, provider: provider, height: 8,
-                     pace: showsPace ? paceFraction(window, now: now).map { 1 - $0 } : nil)
+                     pace: paceFraction(window, now: now).map { 1 - $0 })
             if let resetsAt = window.resetsAt {
                 Text("Resets in \(countdownText(to: resetsAt, now: now))")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
@@ -158,6 +218,9 @@ struct UsageBar: View {
     let height: CGFloat
     /// Share of the window's time gone; fill past this tick = using faster than evenly.
     var pace: Double? = nil
+    /// What the bar shows now: starts at zero and glides to `fraction`.
+    @State private var shown = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let color = Theme.Colors.usage(fraction, of: provider)
@@ -168,9 +231,12 @@ struct UsageBar: View {
                 if fraction > 0 {
                     // At least a dot, so a tiny amount is still visible.
                     Capsule().fill(color)
-                        .frame(width: max(height, geometry.size.width * min(fraction, 1)))
+                        .frame(width: max(height, width * min(shown, 1)))
                         .shadow(color: Theme.glow(color), radius: 4)
                 }
+            }
+            // Over the bar, so the taller tick doesn't stretch it.
+            .overlay(alignment: .leading) {
                 if let pace {
                     Capsule().fill(.white)
                         .frame(width: 2, height: height + 4)
@@ -180,6 +246,13 @@ struct UsageBar: View {
             }
         }
         .frame(height: height)
+        .onAppear { glide(to: fraction) }
+        .onChange(of: fraction) { glide(to: fraction) }
+        .onDisappear { shown = 0 }
+    }
+
+    private func glide(to value: Double) {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.6)) { shown = value }
     }
 }
 

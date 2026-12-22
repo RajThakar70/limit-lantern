@@ -45,6 +45,7 @@ struct PopoverView: View {
                               })
             // Retry right away if something failed, e.g. just after signing in.
             .onAppear { Task { await store.refresh(force: !store.errors.isEmpty) } }
+            .background(FitWindow())
             .themed()
     }
 }
@@ -75,47 +76,48 @@ struct PopoverContent: View {
                     ForEach(ProviderID.visible) { card($0, now: context.date) }
                 }
             }
-            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            VStack(alignment: .leading, spacing: 0) {
                 Button(action: openDashboard) {
-                    Label("Open Dashboard", systemImage: "chart.xyaxis.line")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(.rect)
+                    HStack {
+                        Label("Open Dashboard", systemImage: "chart.xyaxis.line")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.dim)
+                    }
+                    .footerRow()
                 }
                 if let checkForUpdates {
                     Button(action: checkForUpdates) {
                         Label("Check for Updates…", systemImage: "arrow.down.circle")
+                            .footerRow()
                     }
                     .disabled(!canCheck)
                 }
             }
             .buttonStyle(.plain)
             .font(Theme.Fonts.body)
-            .padding(.horizontal, Theme.Spacing.m)
-            .padding(.top, Theme.Spacing.s)
         }
         .padding(Theme.Spacing.l)
         .frame(width: Theme.popoverWidth)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var header: some View {
-        HStack(spacing: Theme.Spacing.l) {
+        HStack(spacing: Theme.Spacing.s) {
             Text("Limit Lantern").font(Theme.Fonts.title)
             UpdatedLabel(date: snapshots.values.map(\.fetchedAt).min(), isRefreshing: isRefreshing)
+                .padding(.leading, Theme.Spacing.s)
             Spacer()
-            Button(action: refresh) { Image(systemName: "arrow.clockwise") }
-                .disabled(isRefreshing)
-                .help("Refresh now")
-                .accessibilityLabel("Refresh now")
-            NotificationBell(unread: hasUnread, action: openNotifications)
-            Button(action: openSettings) { Image(systemName: "gearshape") }
+            RefreshButton(isRefreshing: isRefreshing, action: refresh)
+            NotificationBell(unread: hasUnread, action: openNotifications).toolbarIcon()
+            Button(action: openSettings) { Image(systemName: "gearshape").toolbarIcon() }
                 .help("Settings")
                 .accessibilityLabel("Settings")
-            Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
+            Button { NSApp.terminate(nil) } label: { Image(systemName: "power").toolbarIcon() }
                 .help("Quit")
                 .accessibilityLabel("Quit")
         }
         .buttonStyle(.plain)
-        .imageScale(.large)
         .padding(.horizontal, Theme.Spacing.s)
     }
 
@@ -164,10 +166,11 @@ struct PopoverContent: View {
     private func notes(_ id: ProviderID, _ snapshot: UsageSnapshot) -> some View {
         ForEach(snapshot.windows, id: \.name) { window in
             if let full = forecasts[id]?[window.name]?.fullAt {
-                Text("At this pace, \(window.name) is full \(full.formatted(.dateTime.weekday(.abbreviated).hour().minute()))")
+                Label("At this pace, \(window.name) is full \(full.formatted(.dateTime.weekday(.abbreviated).hour().minute()))",
+                      systemImage: "gauge.with.dots.needle.67percent")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.warning)
             } else if let used = window.usedFraction, used >= 0.9 {
-                Text("\(window.name) is nearly full")
+                Label("\(window.name) is nearly full", systemImage: "exclamationmark.triangle.fill")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.Colors.critical)
             }
         }
@@ -187,9 +190,20 @@ struct PopoverContent: View {
     }
 }
 
+private extension View {
+    /// A full-width row that lights up under the pointer.
+    func footerRow() -> some View {
+        padding(.horizontal, Theme.Spacing.m)
+            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+            .hoverHighlight()
+    }
+}
+
 /// The free reset that expires first, plus how many more there are.
 struct ResetBanner: View {
     let snapshots: [ProviderID: UsageSnapshot]
+    @State private var bounces = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let resets = snapshots.flatMap { id, snapshot in snapshot.freeResets.map { (id: id, reset: $0) } }
@@ -199,6 +213,8 @@ struct ResetBanner: View {
         if let first {
             HStack(spacing: Theme.Spacing.m) {
                 Image(systemName: "gift.fill").foregroundStyle(Theme.Colors.warning)
+                    .symbolEffect(.bounce, value: bounces)
+                    .onAppear { if !reduceMotion { bounces += 1 } }
                 Text(first.reset.expiresAt.map { "Free \(first.id.name) reset expires \(shortDay($0))" }
                      ?? "You have a free \(first.id.name) reset")
                     .font(Theme.Fonts.body)
