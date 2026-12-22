@@ -15,6 +15,12 @@ private func window(_ name: String, resetsIn: TimeInterval?) -> UsageWindow {
     #expect(windowLength("Monthly") == nil)
 }
 
+@Test func limitSymbolFollowsTheWindowLength() {
+    #expect(windowSymbol("Gemini · 5-hour") == "clock")
+    #expect(windowSymbol("Fable · Weekly") == "calendar")
+    #expect(windowSymbol("Monthly") == "hourglass")
+}
+
 @Test func paceIsTheShareOfTimeStillToCome() throws {
     let pace = try #require(paceFraction(window("5-hour", resetsIn: 3600), now: now))
     #expect(abs(pace - 0.2) < 0.0001)

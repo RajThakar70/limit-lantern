@@ -1,7 +1,7 @@
 ---
 type: tasks
 summary: All open Limit Lantern tasks, tagged by stage
-updated: 2026-12-17
+updated: 2026-12-22
 ---
 # Tasks
 
@@ -24,3 +24,6 @@ Finished work is in `git log`. Future ideas are in [backlog](../plan/backlog.md)
 ## 2026-12-20
 - [ ] Popover "Open Dashboard" opens the Dashboard in front of other apps [verify]
 - [ ] Dashboard look: limit line colours, token tiles and the Cost switch on the Claude and Codex tabs [verify]
+
+## 2026-12-22
+- [ ] Popover sits right under the menu bar with rounded corners, also after its content gets shorter [verify]

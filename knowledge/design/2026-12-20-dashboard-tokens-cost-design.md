@@ -47,7 +47,7 @@ Daily use by model (lines with dots, unused models hidden) beside Usage by produ
 beside it); This week with the last 5 session peaks in the same card; Tokens on this Mac.
 Removed: the Activity grid (said nothing the charts don't), the separate 5-hour sessions card, and the
 full-width limit row. Each Dashboard limit bar keeps the white pace tick at the share of the window's time
-gone (fill past it = using faster than evenly); the popover bars have none. Bars turn warning at 70% and
+gone (fill past it = using faster than evenly); the popover bars have it too since 2026-12-22. Bars turn warning at 70% and
 critical at 90%. In All limits the first line takes the provider's colour and the palette colour nearest it
 is skipped; a chart with four or more limits has no soft fills. A provider error without an expired sign-in
 offers "Settings", not "Sign in".

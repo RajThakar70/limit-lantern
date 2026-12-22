@@ -136,3 +136,7 @@ Lessons from this build live in the personal macOS menu-bar app skill (playbook,
 ## 2026-12-17 · Free ad-hoc release setup with Sparkle 2 and Homebrew tap
 Goals: G2
 Release follows mac-dev-setup (adopted 2026-12-17): bundle ID `io.github.rajthakar70.limitlantern` (replaces `dev.limitlantern.app`; no installs yet); free only, ad-hoc signed, not notarized; no hardened runtime because library validation blocks the ad-hoc Sparkle framework. Sparkle 2 feed on GitHub Releases with this app's own EdDSA key; tag `vX.Y.Z` triggers a release workflow; cask in `RajThakar70/homebrew-tap`; CONTRIBUTING, SECURITY, issue forms; history scanned for secrets. AGENTS.md and CLAUDE.md are published, `.claude/` is ignored (holds local paths). Intel: universal build, not tested on an Intel Mac.
+
+## 2026-12-22 · Popover window follows its content height, not a fixed size
+Goals: G1
+The content height varies (warnings, reset banner, sign-in state, limits per plan), so a fixed size would leave blank space or need scrolling. The owner also asked for the pace tick in the popover. Provider icons still come only from the installed apps.
