@@ -26,4 +26,4 @@ Finished work is in `git log`. Future ideas are in [backlog](../plan/backlog.md)
 - [ ] Dashboard look: limit line colours, token tiles and the Cost switch on the Claude and Codex tabs [verify]
 
 ## 2026-12-22
-- [ ] Popover sits right under the menu bar with rounded corners, also after its content gets shorter [verify]
+- [ ] Popover gap under the menu bar does not come back over a few days (trigger never reproduced; shrinking, reopening, theme switch and a forced wrong size all recover without the fix) [verify]

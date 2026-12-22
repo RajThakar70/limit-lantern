@@ -47,7 +47,7 @@ flowchart LR
 | `Polling.swift`, `Forecast.swift`, `History.swift` | Timing, burn rate, JSON history |
 | `Notifications/` | `AlertSettings` (user rules), `Rules` (pure), `Notifier`, `PhonePush` (ntfy), `Samples` |
 | `PopoverView.swift`, `Dashboard/`, `Settings/`, `Components.swift` | UI |
-| `FitWindow.swift` | Keeps the popover window as tall as its content; `MenuBarExtra` leaves it tall, which shows as a gap under the menu bar |
+| `FitWindow.swift` | Keeps the popover window as tall as its content; backs up `MenuBarExtra`, which was once seen leaving it too tall (gap under the menu bar, trigger unknown) |
 | `NotificationBell.swift`, `Dashboard/ChartHover.swift`, `Dashboard/SplitRow.swift` | Unread bell; chart popups; 70/30 row |
 | `Activity.swift`, `JSONFile.swift` | Trend, session peaks, product records; JSON storage |
 | `MenuBarIcon.swift`, `ProviderIcon.swift` | Menu bar image and which account; provider app icons |
