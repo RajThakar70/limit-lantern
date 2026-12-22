@@ -16,6 +16,7 @@ Limit Lantern: macOS menu bar app tracking Claude, Codex and Antigravity usage a
 - G3-S8 · Public-release compliance (trademarks, provider terms, brand-icon rules) and safeguards (G3-S9: disclosure, remote kill switch) stay open in [Tasks](task/TASKS.md).
 
 ## Next step
+- **G2-S7:** release v0.2.5 (owner approved 2026-12-22). `master` is pushed at cb78236 and local release checks pass, but CI never ran: GitHub had no free Mac runners. When the `test` run on `master` is green, tag that commit `v0.2.5`, push the tag, then check the release files, appcast and Homebrew cask and update these notes.
 - **G2-S7:** v0.2.4 is public and updates work (2026-12-17). Open: Gatekeeper's Open Anyway prompt is untested (the VM image disables it); try it and a clean DMG install on a real Mac. Releases: push a `vX.Y.Z` tag ([release setup](setup/release.md)).
 
 ## Open questions
