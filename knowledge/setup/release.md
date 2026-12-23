@@ -1,7 +1,7 @@
 ---
 type: setup
 summary: Local DMG packaging, Sparkle/tap setup and GitHub Actions release checklist
-updated: 2026-12-17
+updated: 2026-12-23
 ---
 # Releasing Limit Lantern
 
@@ -26,7 +26,7 @@ https://github.com/RajThakar70/limit-lantern/releases/latest/download/appcast.xm
 
 Done 2026-12-17: steps 1–4 completed (public key `ZFKzSNQL…` in `scripts/dmg.sh`, private key in the login
 keychain under `limit-lantern`, secret set, backed up in 1Password as `sparkle-limit-lantern-app.key`;
-`TAP_TOKEN` from the shared 1Password item "GitHub Personal Access Token"; repo public, v0.2.0 to v0.2.4 released; 0.2.3 skipped).
+`TAP_TOKEN` from the shared 1Password item "GitHub Personal Access Token"; repo public, v0.2.0 to v0.2.5 released; 0.2.3 skipped).
 
 1. Run `./scripts/test.sh` to fetch Sparkle. From the repo root run
    `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account limit-lantern`.
@@ -62,6 +62,9 @@ It checks tag format and ancestry, tests and builds, checks the secret against t
 then signs the ZIP and publishes a complete draft with the ZIP, appcast.xml, DMG and .dmg.sha256.
 The cask uses the ZIP checksum. Missing TAP_TOKEN only warns. A failed tap push leaves
 the release live, so use the **published ZIP** checksum when repairing the cask.
+
+Tag only after the `test` run on master is green. If a run fails with no steps and "not acquired by Runner",
+GitHub had no free Mac runner: `gh run rerun <id>` later.
 
 Check the [latest release](https://github.com/RajThakar70/limit-lantern/releases/latest),
 feed and tap commit for `Casks/limit-lantern.rb`. On a clean Mac or VM, install from the DMG,
