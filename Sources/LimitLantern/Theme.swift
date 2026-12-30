@@ -1,7 +1,6 @@
 import SwiftUI
 
 /// The one place for the app's look (dark only). Views use these, never raw colors or numbers.
-/// Values come from knowledge/design/mockups.html.
 enum Theme {
     enum Scheme: String, CaseIterable, Identifiable {
         case warm, neon

@@ -77,7 +77,7 @@ struct Detail: Equatable, Sendable {
     let value: String
 }
 
-/// One per provider. See knowledge/providers.md for the endpoints.
+/// One per provider; each file in Providers/ holds its endpoints.
 protocol UsageProvider: Sendable {
     var id: ProviderID { get }
     func fetch(cookies: [HTTPCookie]) async throws -> UsageSnapshot

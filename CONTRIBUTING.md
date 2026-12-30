@@ -17,7 +17,7 @@ cd limit-lantern
 ```
 
 ## Rules
-- Add or update a test for any logic you change, and update the notes in `knowledge/` that describe it.
+- Add or update a test for any logic you change, and update the file in `docs/` that describes it.
 - Never commit secrets, tokens or personal data. Run `gitleaks git --redact -v .` before publishing.
 
 ## Commit messages
@@ -25,4 +25,4 @@ cd limit-lantern
 TEST, CONFIG. The release notes are built from these subjects.
 
 ## Releasing (maintainer)
-Follow the [release checklist](knowledge/setup/release.md) before pushing a `vX.Y.Z` tag on `master`.
+Follow the [release checklist](docs/release.md) before pushing a `vX.Y.Z` tag on `master`.
