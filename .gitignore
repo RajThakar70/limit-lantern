@@ -5,7 +5,6 @@ build/
 xcuserdata/
 graphify-out/
 .env*
-/knowledge/overview.html
 .claude/
 .codex/
 .agents/

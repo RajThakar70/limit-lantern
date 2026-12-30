@@ -1,6 +1,6 @@
 # LLMUsageTracker
 
-Public docs live in `docs/`. If a local `knowledge/` folder exists, it holds the maintainer's private notes (start at `knowledge/INDEX.md`): never commit it or quote it in public files.
+Public docs live in `docs/`.
 
 ## graphify
 
